@@ -42,23 +42,28 @@
 
   <!-- LAYAR UTAMA APLIKASI -->
   <div id="appScreen" class="hidden max-w-xl mx-auto pb-20">
-    <!-- Top Bar / Header dengan Icon Aplikasi -->
-    <header class="sticky top-0 z-20 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="./icon-512.png" alt="Jejak Uang" class="w-9 h-9 rounded-xl shadow-xs object-cover shrink-0" />
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold tracking-tight leading-tight">Jejak Uang</h1>
-          <p id="userName" class="text-[11px] text-slate-400 truncate">Pengguna</p>
-        </div>
+    <!-- Top Bar / Header Ringkas -->
+    <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-2.5 flex items-center justify-between gap-2">
+      <!-- Kiri: Icon + Judul -->
+      <div class="flex items-center gap-2 shrink-0">
+        <img src="./icon-512.png" alt="Jejak Uang" class="w-8 h-8 rounded-xl shadow-xs object-cover" />
+        <h1 class="text-base font-bold tracking-tight whitespace-nowrap">Jejak Uang</h1>
       </div>
+
+      <!-- Kanan: Pemilih Bulan Ringkas + Tema + Avatar Akun -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <input type="month" id="monthFilter" class="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1.5 outline-none" />
-        <button id="btnTheme" title="Ganti Tema" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+        <label class="relative flex items-center gap-1 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 cursor-pointer">
+          <span id="monthDisplay" class="whitespace-nowrap">Des 2026</span>
+          <span class="text-[10px] text-slate-400">▾</span>
+          <input type="month" id="monthFilter" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+        </label>
+
+        <button id="btnTheme" title="Ganti Tema" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
           🌓
         </button>
-        <button id="btnLogout" title="Keluar Akun" class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-rose-500 font-medium">
-          <img id="userPhoto" src="" alt="User" class="w-5 h-5 rounded-full object-cover" />
-          <span>Keluar</span>
+
+        <button id="btnLogout" title="Keluar Akun" class="p-0.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 active:scale-95 transition">
+          <img id="userPhoto" src="" alt="Akun" class="w-7 h-7 rounded-full object-cover" />
         </button>
       </div>
     </header>
@@ -76,8 +81,8 @@
         <div class="grid grid-cols-2 gap-2.5 mb-4">
           <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
             <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-[11px] text-slate-400">Uang Masuk</span>
-              <button id="btnOpenIncomeModal" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 px-2 py-0.5 rounded-md transition">
+              <span class="text-[11px] text-slate-400 whitespace-nowrap">Uang Masuk</span>
+              <button id="btnOpenIncomeModal" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 px-2 py-0.5 rounded-md whitespace-nowrap transition">
                 + Catat
               </button>
             </div>
@@ -85,7 +90,7 @@
           </div>
 
           <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
-            <span class="block text-[11px] text-slate-400 mb-1">Sisa Uang</span>
+            <span class="block text-[11px] text-slate-400 mb-1 whitespace-nowrap">Sisa Uang</span>
             <p id="remainingBalance" class="text-sm font-bold text-white truncate">Rp 0</p>
           </div>
         </div>
@@ -257,6 +262,7 @@
     const loginScreen = document.getElementById("loginScreen");
     const appScreen = document.getElementById("appScreen");
     const monthFilter = document.getElementById("monthFilter");
+    const monthDisplay = document.getElementById("monthDisplay");
     const inputDate = document.getElementById("inputDate");
     const inputAmount = document.getElementById("inputAmount");
     const inputNote = document.getElementById("inputNote");
@@ -275,6 +281,13 @@
     monthFilter.value = `${yyyy}-${mm}`;
     inputDate.value = todayStr;
     incomeDate.value = todayStr;
+
+    function updateMonthLabel() {
+      const [y, m] = monthFilter.value.split("-");
+      const dateObj = new Date(Number(y), Number(m) - 1, 1);
+      monthDisplay.textContent = dateObj.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+    }
+    updateMonthLabel();
 
     if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
     document.getElementById("btnTheme").onclick = () => {
@@ -381,12 +394,16 @@
         errEl.classList.remove("hidden");
       }
     };
-    document.getElementById("btnLogout").onclick = () => signOut(auth);
+
+    document.getElementById("btnLogout").onclick = () => {
+      if (confirm(`Keluar dari akun ${currentUser?.displayName || currentUser?.email}?`)) {
+        signOut(auth);
+      }
+    };
 
     onAuthStateChanged(auth, (user) => {
       if (user) {
         currentUser = user;
-        document.getElementById("userName").textContent = user.displayName || user.email;
         document.getElementById("userPhoto").src = user.photoURL || "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.displayName || "U");
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
@@ -403,6 +420,7 @@
       if (!currentUser) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
 
+      updateMonthLabel();
       const selectedMonth = monthFilter.value;
       const q = query(
         collection(db, "users", currentUser.uid, "expenses"),
