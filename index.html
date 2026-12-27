@@ -15,6 +15,11 @@
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: slideUp 0.22s ease-out forwards; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
@@ -25,7 +30,7 @@
       <img src="./icon-512.png" alt="Logo Jejak Uang" class="w-20 h-20 rounded-2xl mx-auto mb-5 shadow-md object-cover" />
       <h1 class="text-2xl font-bold tracking-tight mb-2">Jejak Uang</h1>
       <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">
-        Pantau kemana dan untuk apa saja uangmu keluar tiap bulan, lengkap dengan catatan gaji & sisa dana.
+        Pantau kemana dan untuk apa saja uangmu keluar tiap bulan, lengkap dengan catatan gaji & perbandingan bulanan.
       </p>
       <button id="btnLoginGoogle" class="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white font-semibold py-3.5 px-4 rounded-xl transition active:scale-[0.98]">
         <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -41,106 +46,79 @@
   </div>
 
   <!-- LAYAR UTAMA APLIKASI -->
-  <div id="appScreen" class="hidden max-w-xl mx-auto pb-20">
-    <!-- Top Bar / Header Ringkas -->
-    <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-2.5 flex items-center justify-between gap-2">
-      <!-- Kiri: Icon + Judul -->
-      <div class="flex items-center gap-2 shrink-0">
+  <div id="appScreen" class="hidden max-w-xl mx-auto pb-28">
+    <!-- Top Bar Super Bersih -->
+    <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
         <img src="./icon-512.png" alt="Jejak Uang" class="w-8 h-8 rounded-xl shadow-xs object-cover" />
-        <h1 class="text-base font-bold tracking-tight whitespace-nowrap">Jejak Uang</h1>
+        <h1 class="text-base font-bold tracking-tight">Jejak Uang</h1>
       </div>
 
-      <!-- Kanan: Pemilih Bulan Ringkas + Tema + Avatar Akun -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <label class="relative flex items-center gap-1 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 cursor-pointer">
-          <span id="monthDisplay" class="whitespace-nowrap">Des 2026</span>
-          <span class="text-[10px] text-slate-400">▾</span>
-          <input type="month" id="monthFilter" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
-        </label>
-
-        <button id="btnTheme" title="Ganti Tema" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
-          🌓
-        </button>
-
-        <button id="btnLogout" title="Keluar Akun" class="p-0.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 active:scale-95 transition">
-          <img id="userPhoto" src="" alt="Akun" class="w-7 h-7 rounded-full object-cover" />
-        </button>
-      </div>
+      <!-- Pemilih Bulan (Tampil di Home & Riwayat) -->
+      <label id="monthPickerWrapper" class="relative flex items-center gap-1.5 text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 cursor-pointer shadow-2xs">
+        <span id="monthDisplay" class="whitespace-nowrap">Des 2026</span>
+        <span class="text-[10px] text-slate-400">▾</span>
+        <input type="month" id="monthFilter" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" />
+      </label>
     </header>
 
-    <main class="p-4 space-y-5">
-      <!-- Kartu Ringkasan Bulan Ini -->
-      <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm border border-slate-800">
-        <div class="flex justify-between items-start mb-1">
-          <span class="text-xs text-slate-400 font-medium">Total Uang Keluar</span>
-          <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
-        </div>
-        <div id="totalExpense" class="text-3xl font-bold tracking-tight mb-4">Rp 0</div>
+    <main class="p-4">
+      <!-- ==================== VIEW 1: HOME (ANALITIK BULAN INI) ==================== -->
+      <div id="view-home" class="tab-view space-y-5">
+        <!-- Kartu Ringkasan Utama -->
+        <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm border border-slate-800">
+          <div class="flex justify-between items-start mb-1">
+            <span class="text-xs text-slate-400 font-medium">Total Uang Keluar</span>
+            <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
+          </div>
+          <div id="totalExpense" class="text-3xl font-bold tracking-tight mb-4">Rp 0</div>
 
-        <!-- Bar Uang Masuk & Sisa Uang -->
-        <div class="grid grid-cols-2 gap-2.5 mb-4">
-          <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
-            <div class="flex items-center justify-between gap-1 mb-1">
-              <span class="text-[11px] text-slate-400 whitespace-nowrap">Uang Masuk</span>
-              <button id="btnOpenIncomeModal" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 px-2 py-0.5 rounded-md whitespace-nowrap transition">
-                + Catat
-              </button>
+          <!-- Bar Uang Masuk & Sisa Uang -->
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
+            <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-[11px] text-slate-400 whitespace-nowrap">Uang Masuk</span>
+                <button id="btnQuickIncome" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 px-2 py-0.5 rounded-md transition">
+                  + Catat
+                </button>
+              </div>
+              <p id="totalIncome" class="text-sm font-bold text-emerald-400 truncate">Rp 0</p>
             </div>
-            <p id="totalIncome" class="text-sm font-bold text-emerald-400 truncate">Rp 0</p>
-          </div>
 
-          <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
-            <span class="block text-[11px] text-slate-400 mb-1 whitespace-nowrap">Sisa Uang</span>
-            <p id="remainingBalance" class="text-sm font-bold text-white truncate">Rp 0</p>
-          </div>
-        </div>
-        
-        <!-- Breakdown Kategori Pengeluaran -->
-        <div id="categoryBreakdown" class="space-y-2.5 pt-3 border-t border-slate-800/80 text-xs">
-          <p class="text-slate-400 text-center py-1">Belum ada pengeluaran di bulan ini</p>
-        </div>
-      </section>
-
-      <!-- Form Tambah Pengeluaran Cepat -->
-      <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-        <h2 class="text-sm font-bold mb-3.5">Catat Pengeluaran Baru</h2>
-        <form id="expenseForm" class="space-y-3.5">
-          <div>
-            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Nominal (Rp)</label>
-            <input type="text" id="inputAmount" inputmode="numeric" placeholder="0" required
-              class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-slate-900 dark:focus:border-emerald-500" />
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">Ke Mana (Kategori)</label>
-            <div id="categoryChips" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div class="sm:col-span-2">
-              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Untuk Apa Saja (Keperluan)</label>
-              <input type="text" id="inputNote" placeholder="Contoh: Kopi & sarapan, Pertalite..." required
-                class="w-full text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-slate-900 dark:focus:border-emerald-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tanggal</label>
-              <input type="date" id="inputDate" required
-                class="w-full text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
+            <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
+              <span class="block text-[11px] text-slate-400 mb-1 whitespace-nowrap">Sisa Uang</span>
+              <p id="remainingBalance" class="text-sm font-bold text-white truncate">Rp 0</p>
             </div>
           </div>
+          
+          <!-- Breakdown Kategori Pengeluaran -->
+          <div class="pt-3 border-t border-slate-800/80">
+            <p class="text-[11px] font-semibold text-slate-400 mb-2.5">Porsi Pengeluaran per Pos</p>
+            <div id="categoryBreakdown" class="space-y-2.5 text-xs">
+              <p class="text-slate-400 text-center py-1">Belum ada pengeluaran di bulan ini</p>
+            </div>
+          </div>
+        </section>
 
-          <button type="submit" id="btnSubmit"
-            class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-semibold text-sm py-3 rounded-xl transition active:scale-[0.99]">
-            + Simpan Pengeluaran
-          </button>
-        </form>
-      </section>
+        <!-- Transaksi Terakhir (Ringkas) -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold">Catatan Terbaru</h2>
+            <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="recentTransactions" class="divide-y divide-slate-100 dark:divide-slate-800/80">
+            <p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi tercatat.</p>
+          </div>
+        </section>
+      </div>
 
-      <!-- Filter & Riwayat Rincian -->
-      <section class="space-y-3">
+      <!-- ==================== VIEW 2: RIWAYAT TRANSAKSI ==================== -->
+      <div id="view-history" class="tab-view hidden space-y-3.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-bold">Rincian Transaksi</h2>
-          <button id="btnCopySheets" class="text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <h2 class="text-base font-bold">Rincian Transaksi</h2>
+          <button id="btnCopySheets" class="text-[11px] font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             📋 Salin ke Sheets
           </button>
         </div>
@@ -155,57 +133,191 @@
         <!-- Search & Filter Kategori -->
         <div class="flex gap-2">
           <input type="text" id="searchInput" placeholder="Cari barang, gaji, keperluan..."
-            class="flex-1 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 outline-none" />
-          <select id="filterCategory" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 outline-none">
+            class="flex-1 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
+          <select id="filterCategory" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2.5 outline-none">
             <option value="ALL">Semua Pos</option>
           </select>
         </div>
 
-        <!-- List Transaksi -->
+        <!-- List Transaksi Lengkap -->
         <div id="transactionList" class="space-y-3"></div>
-      </section>
-    </main>
-  </div>
-
-  <!-- MODAL CATAT UANG MASUK -->
-  <div id="incomeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-xl">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2">
-          <span class="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">+</span>
-          <h3 class="text-base font-bold">Catat Uang Masuk</h3>
-        </div>
-        <button id="btnCloseIncomeModal" class="text-slate-400 hover:text-slate-600 text-sm px-2 py-1">✕</button>
       </div>
 
-      <form id="incomeForm" class="space-y-3.5">
+      <!-- ==================== VIEW 4: REKAP PERBANDINGAN BULANAN ==================== -->
+      <div id="view-compare" class="tab-view hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold">Perbandingan Antar Bulan</h2>
+            <p class="text-xs text-slate-400">Tren pemasukan & pengeluaran bulanan</p>
+          </div>
+          <select id="yearFilter" class="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 outline-none"></select>
+        </div>
+
+        <!-- Kartu Insight Perbandingan Bulan Ini vs Bulan Lalu -->
+        <section id="monthComparisonInsight" class="bg-slate-900 text-white rounded-3xl p-5 border border-slate-800">
+          <p class="text-xs text-slate-400 mb-1">Perbandingan Pengeluaran</p>
+          <p id="comparisonHeadline" class="text-sm font-semibold leading-relaxed">Memuat data perbandingan...</p>
+        </section>
+
+        <!-- Grafik Batang Sederhana per Bulan -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Grafik Bulanan</h3>
+            <div class="flex items-center gap-3 text-[11px]">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-500 inline-block"></span> Masuk</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-500 inline-block"></span> Keluar</span>
+            </div>
+          </div>
+          <div id="monthlyBarChart" class="space-y-3.5"></div>
+        </section>
+
+        <!-- Rincian Tabel per Bulan -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">Ringkasan Angka Bulanan</h3>
+          <div id="monthlyTableList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+        </section>
+      </div>
+
+      <!-- ==================== VIEW 5: AKUN & PENGATURAN ==================== -->
+      <div id="view-account" class="tab-view hidden space-y-4">
+        <h2 class="text-base font-bold">Akun & Pengaturan</h2>
+
+        <!-- Kartu Profil -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-3.5">
+          <img id="accountPhoto" src="" alt="Profil" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 dark:border-slate-700" />
+          <div class="min-w-0">
+            <p id="accountName" class="text-base font-bold truncate">Pengguna</p>
+            <p id="accountEmail" class="text-xs text-slate-400 truncate">email@gmail.com</p>
+            <span class="inline-block mt-1 text-[10px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-full">
+              Tersinkronisasi Cloud
+            </span>
+          </div>
+        </section>
+
+        <!-- Pengaturan Tampilan & Data -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+          <div class="p-4 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold">Mode Gelap (Dark Mode)</p>
+              <p class="text-xs text-slate-400">Nyaman digunakan saat malam hari</p>
+            </div>
+            <button id="btnToggleTheme" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              Ganti Tema 🌓
+            </button>
+          </div>
+
+          <div class="p-4 flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold">Export Bulan Aktif</p>
+              <p class="text-xs text-slate-400">Salin format tabel untuk Google Sheets</p>
+            </div>
+            <button id="btnAccountCopySheets" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              📋 Salin Data
+            </button>
+          </div>
+        </section>
+
+        <button id="btnLogout" class="w-full py-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold text-sm transition">
+          Keluar dari Akun
+        </button>
+      </div>
+    </main>
+
+    <!-- FLOATING BOTTOM NAVIGATION BAR (5 TOMBOL) -->
+    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-900/95 dark:bg-slate-900/95 backdrop-blur-md text-slate-400 rounded-full px-3 py-2 shadow-xl border border-slate-800 flex items-center justify-between">
+      <!-- 1. Home -->
+      <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 text-white transition">
+        <div class="nav-pill w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- 2. Riwayat -->
+      <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
+        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- 3. Tengah: Tombol Utama Input (+) -->
+      <button id="btnOpenAddSheet" class="mx-1 w-13 h-13 -mt-5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30 border-4 border-slate-900 flex items-center justify-center transition active:scale-90">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+        </svg>
+      </button>
+
+      <!-- 4. Rekap Perbandingan -->
+      <button onclick="switchTab('compare')" data-nav="compare" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
+        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/>
+          </svg>
+        </div>
+      </button>
+
+      <!-- 5. Akun / Setting -->
+      <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
+        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"/>
+          </svg>
+        </div>
+      </button>
+    </nav>
+  </div>
+
+  <!-- BOTTOM SHEET INPUT TRANSAKSI (UANG KELUAR / UANG MASUK) -->
+  <div id="addSheetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs">
+    <div class="animate-sheet w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-5 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl">
+      <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
+      
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold">Catat Transaksi Baru</h3>
+        <button id="btnCloseAddSheet" class="text-slate-400 hover:text-slate-600 text-sm px-2 py-1">✕</button>
+      </div>
+
+      <!-- Switch Uang Keluar vs Uang Masuk -->
+      <div class="grid grid-cols-2 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl text-xs font-bold mb-4">
+        <button type="button" id="modeExpenseBtn" class="py-2 rounded-lg bg-slate-900 text-white dark:bg-slate-800 shadow-xs transition">
+          💸 Uang Keluar
+        </button>
+        <button type="button" id="modeIncomeBtn" class="py-2 rounded-lg text-slate-500 dark:text-slate-400 transition">
+          💰 Uang Masuk
+        </button>
+      </div>
+
+      <form id="transactionForm" class="space-y-3.5">
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Nominal Masuk (Rp)</label>
-          <input type="text" id="incomeAmount" inputmode="numeric" placeholder="0" required
-            class="w-full text-2xl font-bold text-emerald-600 dark:text-emerald-400 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-emerald-500" />
+          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Nominal (Rp)</label>
+          <input type="text" id="inputAmount" inputmode="numeric" placeholder="0" required
+            class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-slate-900 dark:focus:border-emerald-500" />
         </div>
 
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">Sumber Uang</label>
-          <div id="incomeChips" class="flex flex-wrap gap-1.5"></div>
+          <label id="categoryLabel" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">Ke Mana (Kategori)</label>
+          <div id="categoryChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="sm:col-span-2">
-            <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Keterangan</label>
-            <input type="text" id="incomeNote" placeholder="Contoh: Gaji bulan ini, Transfer..." required
-              class="w-full text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-emerald-500" />
+            <label id="noteLabel" class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Untuk Apa Saja (Keperluan)</label>
+            <input type="text" id="inputNote" placeholder="Contoh: Kopi & sarapan, Pertalite..." required
+              class="w-full text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-slate-900 dark:focus:border-emerald-500" />
           </div>
           <div>
             <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Tanggal</label>
-            <input type="date" id="incomeDate" required
+            <input type="date" id="inputDate" required
               class="w-full text-sm bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
           </div>
         </div>
 
-        <button type="submit" id="btnSubmitIncome"
-          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 rounded-xl transition active:scale-[0.99]">
-          + Simpan Uang Masuk
+        <button type="submit" id="btnSubmitTx"
+          class="w-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-semibold text-sm py-3.5 rounded-xl transition active:scale-[0.99]">
+          + Simpan Pengeluaran
         </button>
       </form>
     </div>
@@ -216,7 +328,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, deleteDoc, doc, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDxflMKFxDF_udMjR3AYDoneeSUivtNe4g",
@@ -252,24 +364,23 @@
       { id: "Pemasukan Lain", icon: "✨" }
     ];
 
-    let selectedExpenseCat = EXPENSE_CATEGORIES[0].id;
-    let selectedIncomeCat = INCOME_CATEGORIES[0].id;
+    let formTxType = "expense";
+    let selectedCategory = EXPENSE_CATEGORIES[0].id;
     let activeTypeTab = "ALL";
     let currentUser = null;
     let unsubscribeSnapshot = null;
-    let currentMonthTransactions = [];
+    let allUserTransactions = [];
 
     const loginScreen = document.getElementById("loginScreen");
     const appScreen = document.getElementById("appScreen");
     const monthFilter = document.getElementById("monthFilter");
     const monthDisplay = document.getElementById("monthDisplay");
+    const monthPickerWrapper = document.getElementById("monthPickerWrapper");
+    const yearFilter = document.getElementById("yearFilter");
+    const addSheetModal = document.getElementById("addSheetModal");
     const inputDate = document.getElementById("inputDate");
     const inputAmount = document.getElementById("inputAmount");
     const inputNote = document.getElementById("inputNote");
-    const incomeModal = document.getElementById("incomeModal");
-    const incomeDate = document.getElementById("incomeDate");
-    const incomeAmount = document.getElementById("incomeAmount");
-    const incomeNote = document.getElementById("incomeNote");
     const filterCategory = document.getElementById("filterCategory");
     const searchInput = document.getElementById("searchInput");
 
@@ -280,7 +391,6 @@
     const todayStr = `${yyyy}-${mm}-${dd}`;
     monthFilter.value = `${yyyy}-${mm}`;
     inputDate.value = todayStr;
-    incomeDate.value = todayStr;
 
     function updateMonthLabel() {
       const [y, m] = monthFilter.value.split("-");
@@ -289,49 +399,60 @@
     }
     updateMonthLabel();
 
+    // Theme Handler
     if (localStorage.getItem("theme") === "dark") document.documentElement.classList.add("dark");
-    document.getElementById("btnTheme").onclick = () => {
+    document.getElementById("btnToggleTheme").onclick = () => {
       document.documentElement.classList.toggle("dark");
       localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
     };
 
-    function initCategories() {
-      const expContainer = document.getElementById("categoryChips");
-      expContainer.innerHTML = "";
-      EXPENSE_CATEGORIES.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const active = cat.id === selectedExpenseCat;
-        btn.className = `text-xs px-3 py-1.5 rounded-full font-medium border transition ${
-          active
-            ? "bg-slate-900 text-white border-slate-900 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
-            : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800"
-        }`;
-        btn.textContent = `${cat.icon} ${cat.id}`;
-        btn.onclick = () => {
-          selectedExpenseCat = cat.id;
-          initCategories();
-        };
-        expContainer.appendChild(btn);
+    // Navigasi 5 Tab Bawah
+    window.switchTab = (tabName) => {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`view-${tabName}`).classList.remove("hidden");
+
+      // Tampilkan pemilih bulan hanya di Home & Riwayat
+      if (tabName === "home" || tabName === "history") {
+        monthPickerWrapper.classList.remove("hidden");
+      } else {
+        monthPickerWrapper.classList.add("hidden");
+      }
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const pill = btn.querySelector(".nav-pill");
+        if (btn.dataset.nav === tabName) {
+          pill.className = "nav-pill w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center transition shadow-xs";
+        } else {
+          pill.className = "nav-pill w-10 h-10 rounded-full text-slate-400 hover:text-white flex items-center justify-center transition";
+        }
       });
 
-      const incContainer = document.getElementById("incomeChips");
-      incContainer.innerHTML = "";
-      INCOME_CATEGORIES.forEach(cat => {
+      if (tabName === "compare") renderComparison();
+    };
+
+    // Render Category Chips sesuai Mode (Keluar / Masuk)
+    function renderFormCategories() {
+      const container = document.getElementById("categoryChips");
+      container.innerHTML = "";
+      const list = formTxType === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+
+      list.forEach(cat => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const active = cat.id === selectedIncomeCat;
+        const active = cat.id === selectedCategory;
+        const activeClass = formTxType === "expense"
+          ? "bg-slate-900 text-white border-slate-900 dark:bg-emerald-500 dark:text-slate-950 dark:border-emerald-500"
+          : "bg-emerald-600 text-white border-emerald-600";
+
         btn.className = `text-xs px-3 py-1.5 rounded-full font-medium border transition ${
-          active
-            ? "bg-emerald-600 text-white border-emerald-600"
-            : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800"
+          active ? activeClass : "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-950 dark:text-slate-300 dark:border-slate-800"
         }`;
         btn.textContent = `${cat.icon} ${cat.id}`;
         btn.onclick = () => {
-          selectedIncomeCat = cat.id;
-          initCategories();
+          selectedCategory = cat.id;
+          renderFormCategories();
         };
-        incContainer.appendChild(btn);
+        container.appendChild(btn);
       });
 
       if (filterCategory.options.length === 1) {
@@ -349,30 +470,65 @@
         });
       }
     }
-    initCategories();
 
-    const formatNumberInput = (e) => {
+    function setFormMode(type) {
+      formTxType = type;
+      const expBtn = document.getElementById("modeExpenseBtn");
+      const incBtn = document.getElementById("modeIncomeBtn");
+      const submitBtn = document.getElementById("btnSubmitTx");
+
+      if (type === "expense") {
+        selectedCategory = EXPENSE_CATEGORIES[0].id;
+        expBtn.className = "py-2 rounded-lg bg-slate-900 text-white dark:bg-slate-800 shadow-xs transition";
+        incBtn.className = "py-2 rounded-lg text-slate-500 dark:text-slate-400 transition";
+        document.getElementById("categoryLabel").textContent = "Ke Mana (Kategori)";
+        document.getElementById("noteLabel").textContent = "Untuk Apa Saja (Keperluan)";
+        inputNote.placeholder = "Contoh: Kopi & sarapan, Pertalite...";
+        submitBtn.textContent = "+ Simpan Pengeluaran";
+        submitBtn.className = "w-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white font-semibold text-sm py-3.5 rounded-xl transition active:scale-[0.99]";
+      } else {
+        selectedCategory = INCOME_CATEGORIES[0].id;
+        incBtn.className = "py-2 rounded-lg bg-emerald-600 text-white shadow-xs transition";
+        expBtn.className = "py-2 rounded-lg text-slate-500 dark:text-slate-400 transition";
+        document.getElementById("categoryLabel").textContent = "Sumber Uang";
+        document.getElementById("noteLabel").textContent = "Keterangan Pemasukan";
+        inputNote.placeholder = "Contoh: Gaji bulanan, Bonus...";
+        submitBtn.textContent = "+ Simpan Uang Masuk";
+        submitBtn.className = "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3.5 rounded-xl transition active:scale-[0.99]";
+      }
+      renderFormCategories();
+    }
+
+    document.getElementById("modeExpenseBtn").onclick = () => setFormMode("expense");
+    document.getElementById("modeIncomeBtn").onclick = () => setFormMode("income");
+
+    // Buka / Tutup Bottom Sheet Input
+    function openAddSheet(defaultMode = "expense") {
+      setFormMode(defaultMode);
+      inputDate.value = todayStr;
+      addSheetModal.classList.remove("hidden");
+      addSheetModal.classList.add("flex");
+      setTimeout(() => inputAmount.focus(), 80);
+    }
+    function closeAddSheet() {
+      addSheetModal.classList.add("hidden");
+      addSheetModal.classList.remove("flex");
+    }
+
+    document.getElementById("btnOpenAddSheet").onclick = () => openAddSheet("expense");
+    document.getElementById("btnQuickIncome").onclick = () => openAddSheet("income");
+    document.getElementById("btnCloseAddSheet").onclick = closeAddSheet;
+    addSheetModal.onclick = (e) => { if (e.target === addSheetModal) closeAddSheet(); };
+
+    // Format Ribuan
+    inputAmount.addEventListener("input", (e) => {
       const raw = e.target.value.replace(/\D/g, "");
       e.target.value = raw ? Number(raw).toLocaleString("id-ID") : "";
-    };
-    inputAmount.addEventListener("input", formatNumberInput);
-    incomeAmount.addEventListener("input", formatNumberInput);
+    });
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    document.getElementById("btnOpenIncomeModal").onclick = () => {
-      incomeDate.value = inputDate.value || todayStr;
-      incomeModal.classList.remove("hidden");
-      incomeModal.classList.add("flex");
-      setTimeout(() => incomeAmount.focus(), 50);
-    };
-    const closeIncomeModal = () => {
-      incomeModal.classList.add("hidden");
-      incomeModal.classList.remove("flex");
-    };
-    document.getElementById("btnCloseIncomeModal").onclick = closeIncomeModal;
-    incomeModal.onclick = (e) => { if (e.target === incomeModal) closeIncomeModal(); };
-
+    // Tab Filter Jenis di Riwayat
     document.querySelectorAll(".type-tab").forEach(btn => {
       btn.onclick = () => {
         activeTypeTab = btn.dataset.type;
@@ -380,10 +536,11 @@
           b.className = "type-tab py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition";
         });
         btn.className = "type-tab py-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm text-slate-900 dark:text-white transition";
-        renderDashboard();
+        renderActiveMonthViews();
       };
     });
 
+    // Auth
     document.getElementById("btnLoginGoogle").onclick = async () => {
       const errEl = document.getElementById("loginError");
       errEl.classList.add("hidden");
@@ -404,10 +561,12 @@
     onAuthStateChanged(auth, (user) => {
       if (user) {
         currentUser = user;
-        document.getElementById("userPhoto").src = user.photoURL || "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.displayName || "U");
+        document.getElementById("accountName").textContent = user.displayName || "Pengguna";
+        document.getElementById("accountEmail").textContent = user.email || "";
+        document.getElementById("accountPhoto").src = user.photoURL || "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.displayName || "U");
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
-        subscribeTransactions();
+        subscribeAllTransactions();
       } else {
         currentUser = null;
         if (unsubscribeSnapshot) unsubscribeSnapshot();
@@ -416,32 +575,45 @@
       }
     });
 
-    function subscribeTransactions() {
+    // Subscribe Semua Data User untuk Mendukung Rekap Antar Bulan Instan
+    function subscribeAllTransactions() {
       if (!currentUser) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
 
-      updateMonthLabel();
-      const selectedMonth = monthFilter.value;
-      const q = query(
-        collection(db, "users", currentUser.uid, "expenses"),
-        where("month", "==", selectedMonth)
-      );
-
+      const q = query(collection(db, "users", currentUser.uid, "expenses"));
       unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
-        currentMonthTransactions = snapshot.docs.map(d => {
+        allUserTransactions = snapshot.docs.map(d => {
           const data = d.data();
           return { id: d.id, type: data.type || "expense", ...data };
         });
-        currentMonthTransactions.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-        renderDashboard();
+        allUserTransactions.sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+        populateYearOptions();
+        renderActiveMonthViews();
+        renderComparison();
       });
     }
 
-    monthFilter.addEventListener("change", subscribeTransactions);
-    filterCategory.addEventListener("change", renderDashboard);
-    searchInput.addEventListener("input", renderDashboard);
+    function populateYearOptions() {
+      const years = new Set([String(yyyy)]);
+      allUserTransactions.forEach(t => {
+        if (t.month) years.add(t.month.slice(0, 4));
+      });
+      const currentSelectedYear = yearFilter.value || String(yyyy);
+      yearFilter.innerHTML = Array.from(years).sort((a, b) => b.localeCompare(a)).map(y =>
+        `<option value="${y}" ${y === currentSelectedYear ? "selected" : ""}>Tahun ${y}</option>`
+      ).join("");
+    }
 
-    document.getElementById("expenseForm").onsubmit = async (e) => {
+    monthFilter.addEventListener("change", () => {
+      updateMonthLabel();
+      renderActiveMonthViews();
+    });
+    yearFilter.addEventListener("change", renderComparison);
+    filterCategory.addEventListener("change", renderActiveMonthViews);
+    searchInput.addEventListener("input", renderActiveMonthViews);
+
+    // Simpan Transaksi (Keluar / Masuk)
+    document.getElementById("transactionForm").onsubmit = async (e) => {
       e.preventDefault();
       if (!currentUser) return;
       const amount = Number(inputAmount.value.replace(/\D/g, ""));
@@ -449,15 +621,15 @@
       const date = inputDate.value;
       if (!amount || !note || !date) return;
 
-      const btn = document.getElementById("btnSubmit");
+      const btn = document.getElementById("btnSubmitTx");
       btn.disabled = true;
       btn.textContent = "Menyimpan...";
 
       try {
         await addDoc(collection(db, "users", currentUser.uid, "expenses"), {
-          type: "expense",
+          type: formTxType,
           amount,
-          category: selectedExpenseCat,
+          category: selectedCategory,
           note,
           date,
           month: date.slice(0, 7),
@@ -465,52 +637,17 @@
         });
         inputAmount.value = "";
         inputNote.value = "";
+        closeAddSheet();
         if (date.slice(0, 7) !== monthFilter.value) {
           monthFilter.value = date.slice(0, 7);
-          subscribeTransactions();
+          updateMonthLabel();
+          renderActiveMonthViews();
         }
       } catch (err) {
         alert("Gagal menyimpan: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = "+ Simpan Pengeluaran";
-      }
-    };
-
-    document.getElementById("incomeForm").onsubmit = async (e) => {
-      e.preventDefault();
-      if (!currentUser) return;
-      const amount = Number(incomeAmount.value.replace(/\D/g, ""));
-      const note = incomeNote.value.trim();
-      const date = incomeDate.value;
-      if (!amount || !note || !date) return;
-
-      const btn = document.getElementById("btnSubmitIncome");
-      btn.disabled = true;
-      btn.textContent = "Menyimpan...";
-
-      try {
-        await addDoc(collection(db, "users", currentUser.uid, "expenses"), {
-          type: "income",
-          amount,
-          category: selectedIncomeCat,
-          note,
-          date,
-          month: date.slice(0, 7),
-          createdAt: serverTimestamp()
-        });
-        incomeAmount.value = "";
-        incomeNote.value = "";
-        closeIncomeModal();
-        if (date.slice(0, 7) !== monthFilter.value) {
-          monthFilter.value = date.slice(0, 7);
-          subscribeTransactions();
-        }
-      } catch (err) {
-        alert("Gagal menyimpan: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "+ Simpan Uang Masuk";
+        setFormMode(formTxType);
       }
     };
 
@@ -526,9 +663,13 @@
       return (EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦" }).icon;
     }
 
-    function renderDashboard() {
-      const expenses = currentMonthTransactions.filter(t => t.type === "expense");
-      const incomes = currentMonthTransactions.filter(t => t.type === "income");
+    // Render Home & Riwayat untuk Bulan Aktif
+    function renderActiveMonthViews() {
+      const selectedMonth = monthFilter.value;
+      const monthTx = allUserTransactions.filter(t => t.month === selectedMonth);
+
+      const expenses = monthTx.filter(t => t.type === "expense");
+      const incomes = monthTx.filter(t => t.type === "income");
 
       const totalExp = expenses.reduce((sum, item) => sum + item.amount, 0);
       const totalInc = incomes.reduce((sum, item) => sum + item.amount, 0);
@@ -542,6 +683,7 @@
       sisaEl.textContent = (sisa < 0 ? "-Rp " : "Rp ") + Math.abs(sisa).toLocaleString("id-ID");
       sisaEl.className = `text-sm font-bold truncate ${sisa < 0 ? "text-rose-400" : "text-white"}`;
 
+      // Breakdown Kategori di Home
       const breakdownEl = document.getElementById("categoryBreakdown");
       if (expenses.length === 0) {
         breakdownEl.innerHTML = `<p class="text-slate-400 text-center py-1">Belum ada pengeluaran di bulan ini</p>`;
@@ -569,9 +711,37 @@
         }).join("");
       }
 
+      // 3 Catatan Terbaru di Home
+      const recentEl = document.getElementById("recentTransactions");
+      const recentItems = monthTx.slice(0, 3);
+      if (recentItems.length === 0) {
+        recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi di bulan ini.</p>`;
+      } else {
+        recentEl.innerHTML = recentItems.map(item => {
+          const isIncome = item.type === "income";
+          const icon = getCategoryIcon(item.category, item.type);
+          const dateLabel = new Date(item.date + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+          return `
+            <div class="flex items-center justify-between py-2.5 gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg">${icon}</span>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium truncate">${item.note}</p>
+                  <p class="text-[11px] text-slate-400">${dateLabel} · ${item.category}</p>
+                </div>
+              </div>
+              <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
+                ${isIncome ? "+ " : ""}${formatRp(item.amount)}
+              </span>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Filter List Lengkap di Tab Riwayat
       const catFilter = filterCategory.value;
       const keyword = searchInput.value.toLowerCase().trim();
-      const filtered = currentMonthTransactions.filter(item => {
+      const filtered = monthTx.filter(item => {
         const matchType = activeTypeTab === "ALL" || item.type === activeTypeTab;
         const matchCat = catFilter === "ALL" || item.category === catFilter;
         const matchKey = !keyword || item.note.toLowerCase().includes(keyword) || item.category.toLowerCase().includes(keyword);
@@ -630,10 +800,104 @@
       }).join("");
     }
 
-    document.getElementById("btnCopySheets").onclick = async () => {
-      if (currentMonthTransactions.length === 0) return alert("Belum ada data di bulan ini.");
+    // Render Tab 4: Rekap Perbandingan Antar Bulan
+    function renderComparison() {
+      const selectedYear = yearFilter.value || String(yyyy);
+      const monthsData = [];
+
+      for (let m = 1; m <= 12; m++) {
+        const mStr = `${selectedYear}-${String(m).padStart(2, "0")}`;
+        const txs = allUserTransactions.filter(t => t.month === mStr);
+        if (txs.length > 0 || mStr === monthFilter.value) {
+          const exp = txs.filter(t => t.type === "expense").reduce((s, i) => s + i.amount, 0);
+          const inc = txs.filter(t => t.type === "income").reduce((s, i) => s + i.amount, 0);
+          const label = new Date(Number(selectedYear), m - 1, 1).toLocaleDateString("id-ID", { month: "long" });
+          const shortLabel = new Date(Number(selectedYear), m - 1, 1).toLocaleDateString("id-ID", { month: "short" });
+          monthsData.push({ mStr, label, shortLabel, exp, inc, sisa: inc - exp });
+        }
+      }
+
+      // Insight Bulan Aktif vs Bulan Sebelumnya
+      const activeM = monthFilter.value;
+      const [ay, am] = activeM.split("-").map(Number);
+      const prevDate = new Date(ay, am - 2, 1);
+      const prevM = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+
+      const activeExp = allUserTransactions.filter(t => t.month === activeM && t.type === "expense").reduce((s, i) => s + i.amount, 0);
+      const prevExp = allUserTransactions.filter(t => t.month === prevM && t.type === "expense").reduce((s, i) => s + i.amount, 0);
+      const activeLabel = new Date(ay, am - 1, 1).toLocaleDateString("id-ID", { month: "long" });
+      const prevLabel = prevDate.toLocaleDateString("id-ID", { month: "long" });
+
+      const headlineEl = document.getElementById("comparisonHeadline");
+      if (prevExp === 0) {
+        headlineEl.innerHTML = `Pengeluaran bulan <span class="text-emerald-400">${activeLabel}</span> tercatat <span class="text-white font-bold">${formatRp(activeExp)}</span>. Data bulan ${prevLabel} belum tersedia untuk dibandingkan.`;
+      } else {
+        const diff = activeExp - prevExp;
+        const pct = Math.round((Math.abs(diff) / prevExp) * 100);
+        if (diff > 0) {
+          headlineEl.innerHTML = `Pengeluaran <span class="text-amber-400">${activeLabel}</span> naik <span class="text-rose-400 font-bold">${pct}% (${formatRp(diff)})</span> dibanding ${prevLabel} (${formatRp(prevExp)}).`;
+        } else if (diff < 0) {
+          headlineEl.innerHTML = `Lebih hemat! Pengeluaran <span class="text-emerald-400">${activeLabel}</span> turun <span class="text-emerald-400 font-bold">${pct}% (${formatRp(Math.abs(diff))})</span> dibanding ${prevLabel}.`;
+        } else {
+          headlineEl.innerHTML = `Pengeluaran <span class="text-emerald-400">${activeLabel}</span> sama persis dengan ${prevLabel} (${formatRp(activeExp)}).`;
+        }
+      }
+
+      // Grafik Batang Horizontal
+      const chartEl = document.getElementById("monthlyBarChart");
+      const tableEl = document.getElementById("monthlyTableList");
+
+      if (monthsData.length === 0) {
+        chartEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada data di tahun ${selectedYear}</p>`;
+        tableEl.innerHTML = "";
+        return;
+      }
+
+      const maxVal = Math.max(...monthsData.map(d => Math.max(d.exp, d.inc)), 1);
+
+      chartEl.innerHTML = monthsData.map(d => {
+        const incPct = Math.round((d.inc / maxVal) * 100);
+        const expPct = Math.round((d.exp / maxVal) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-bold">${d.label}</span>
+              <span class="text-slate-400">Keluar: <strong class="text-slate-700 dark:text-slate-200">${formatRp(d.exp)}</strong></span>
+            </div>
+            <div class="space-y-1">
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-500 h-full rounded-full" style="width: ${incPct}%"></div>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-rose-500 h-full rounded-full" style="width: ${expPct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Daftar Ringkasan Angka (Urut Bulan Terbaru di Atas)
+      tableEl.innerHTML = [...monthsData].reverse().map(d => `
+        <div onclick="monthFilter.value='${d.mStr}'; updateMonthLabel(); renderActiveMonthViews(); switchTab('home');"
+          class="py-3 px-1 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl transition">
+          <div>
+            <p class="text-sm font-bold">${d.label}</p>
+            <p class="text-[11px] text-emerald-600 dark:text-emerald-400">Masuk: ${formatRp(d.inc)}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-bold text-rose-600 dark:text-rose-400">-${formatRp(d.exp)}</p>
+            <p class="text-[11px] text-slate-400">Sisa: ${formatRp(d.sisa)}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Salin ke Sheets
+    async function copyActiveMonthToSheets(btnEl) {
+      const monthTx = allUserTransactions.filter(t => t.month === monthFilter.value);
+      if (monthTx.length === 0) return alert("Belum ada data di bulan ini.");
       const header = ["Tanggal", "Bulan_Tahun", "Jenis", "Kategori", "Keterangan", "Nominal"].join("\t");
-      const rows = currentMonthTransactions.map(i => [
+      const rows = monthTx.map(i => [
         i.date,
         i.month,
         i.type === "income" ? "Uang Masuk" : "Uang Keluar",
@@ -642,10 +906,13 @@
         i.amount
       ].join("\t"));
       await navigator.clipboard.writeText([header, ...rows].join("\n"));
-      const btn = document.getElementById("btnCopySheets");
-      btn.textContent = "✅ Tersalin!";
-      setTimeout(() => (btn.textContent = "📋 Salin ke Sheets"), 2000);
-    };
+      const oldText = btnEl.textContent;
+      btnEl.textContent = "✅ Tersalin!";
+      setTimeout(() => (btnEl.textContent = oldText), 2000);
+    }
+
+    document.getElementById("btnCopySheets").onclick = function () { copyActiveMonthToSheets(this); };
+    document.getElementById("btnAccountCopySheets").onclick = function () { copyActiveMonthToSheets(this); };
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
