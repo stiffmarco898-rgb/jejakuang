@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jejak-uang-v3';
+const CACHE_NAME = 'jejak-uang-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
 const CDN = ['https://cdn.tailwindcss.com', 'https://www.gstatic.com/firebasejs/'];
 
