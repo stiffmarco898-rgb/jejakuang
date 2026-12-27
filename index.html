@@ -19,18 +19,29 @@
       from { transform: translateY(100%); opacity: 0.5; }
       to { transform: translateY(0); opacity: 1; }
     }
+    @keyframes popIn {
+      from { transform: translateY(10px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
     .animate-sheet { animation: slideUp 0.22s ease-out forwards; }
+    .animate-pop { animation: popIn 0.16s ease-out forwards; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
 
+  <!-- SPLASH LOADING AWAL -->
+  <div id="authSplash" class="min-h-screen flex flex-col items-center justify-center p-6">
+    <img src="./icon-512.png" alt="Jejak Uang" class="w-16 h-16 rounded-2xl mb-3 shadow-md object-cover animate-pulse" />
+    <p class="text-xs font-medium text-slate-400">Memuat Jejak Uang...</p>
+  </div>
+
   <!-- LAYAR LOGIN -->
-  <div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-6">
+  <div id="loginScreen" class="hidden min-h-screen flex flex-col items-center justify-center p-6">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 text-center">
       <img src="./icon-512.png" alt="Logo Jejak Uang" class="w-20 h-20 rounded-2xl mx-auto mb-5 shadow-md object-cover" />
       <h1 class="text-2xl font-bold tracking-tight mb-2">Jejak Uang</h1>
       <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">
-        Pantau kemana dan untuk apa saja uangmu keluar tiap bulan, lengkap dengan catatan gaji & perbandingan bulanan.
+        Pantau kemana dan untuk apa saja uangmu keluar tiap bulan, lengkap dengan catatan gaji & analitik bulanan.
       </p>
       <button id="btnLoginGoogle" class="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-100 text-white font-semibold py-3.5 px-4 rounded-xl transition active:scale-[0.98]">
         <svg class="w-5 h-5" viewBox="0 0 24 24">
@@ -46,12 +57,15 @@
   </div>
 
   <!-- LAYAR UTAMA APLIKASI -->
-  <div id="appScreen" class="hidden max-w-xl mx-auto pb-28">
+  <div id="appScreen" class="hidden max-w-xl mx-auto pb-40">
     <!-- Top Bar -->
     <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <img src="./icon-512.png" alt="Jejak Uang" class="w-8 h-8 rounded-xl shadow-sm object-cover" />
-        <h1 class="text-base font-bold tracking-tight">Jejak Uang</h1>
+        <div>
+          <h1 class="text-sm font-bold tracking-tight leading-tight">Jejak Uang</h1>
+          <p class="text-[10px] text-slate-400 leading-tight">Catat sedikit tiap hari</p>
+        </div>
       </div>
 
       <!-- Pemilih Bulan -->
@@ -66,14 +80,28 @@
     <div id="statusBanner" class="hidden mx-4 mt-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30"></div>
 
     <main class="p-4">
-      <!-- ==================== VIEW 1: HOME ==================== -->
-      <div id="view-home" class="tab-view space-y-5">
+      <!-- ==================== VIEW 1: BERANDA ==================== -->
+      <div id="view-home" class="tab-view space-y-4">
         <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm border border-slate-800">
-          <div class="flex justify-between items-start mb-1">
+          <div class="flex justify-between items-center mb-1">
             <span class="text-xs text-slate-400 font-medium">Total Uang Keluar</span>
-            <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
+            <div class="flex items-center gap-2">
+              <button id="btnTogglePrivacy" type="button" class="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/80 transition">
+                <span id="privacyIcon">👁️</span>
+                <span id="privacyLabel">Sembunyikan</span>
+              </button>
+              <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
+            </div>
           </div>
-          <div id="totalExpense" class="text-3xl font-bold tracking-tight mb-4">Rp 0</div>
+
+          <div id="totalExpense" class="text-3xl font-bold tracking-tight mb-2.5">Rp 0</div>
+
+          <!-- Lencana Status Kesehatan Keuangan -->
+          <div class="mb-4">
+            <span id="healthBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+              ✨ Belum ada pengeluaran tercatat
+            </span>
+          </div>
 
           <!-- Bar Uang Masuk & Sisa Uang -->
           <div class="grid grid-cols-2 gap-2.5 mb-4">
@@ -96,7 +124,12 @@
           
           <!-- Breakdown Kategori Pengeluaran -->
           <div class="pt-3 border-t border-slate-800/80">
-            <p class="text-[11px] font-semibold text-slate-400 mb-2.5">Porsi Pengeluaran per Pos</p>
+            <div class="flex items-center justify-between mb-2.5">
+              <p class="text-[11px] font-semibold text-slate-400">Porsi Pengeluaran per Pos</p>
+              <button onclick="switchTab('analytics')" class="text-[11px] font-semibold text-emerald-400 hover:underline">
+                Detail Grafik →
+              </button>
+            </div>
             <div id="categoryBreakdown" class="space-y-2.5 text-xs">
               <p class="text-slate-400 text-center py-1">Belum ada pengeluaran di bulan ini</p>
             </div>
@@ -106,7 +139,7 @@
         <!-- Transaksi Terakhir -->
         <section class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-sm font-bold">Catatan Terbaru</h2>
+            <h2 class="text-sm font-bold">Transaksi Terbaru</h2>
             <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline">
               Lihat Semua →
             </button>
@@ -143,12 +176,45 @@
         <div id="transactionList" class="space-y-3"></div>
       </div>
 
-      <!-- ==================== VIEW 4: REKAP PERBANDINGAN BULANAN ==================== -->
-      <div id="view-compare" class="tab-view hidden space-y-4">
-        <div class="flex items-center justify-between">
+      <!-- ==================== VIEW 3: ANALITIK (DONUT CHART + PERBANDINGAN BULAN) ==================== -->
+      <div id="view-analytics" class="tab-view hidden space-y-4">
+        <div>
+          <h2 class="text-base font-bold">Analitik Keuangan</h2>
+          <p class="text-xs text-slate-400">Komposisi pengeluaran bulan ini & tren antar bulan</p>
+        </div>
+
+        <!-- KARTU DONUT CHART (O-BAR) -->
+        <section class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold">Rincian Pengeluaran</h3>
+            <span id="donutMonthBadge" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full">
+              Des 2026
+            </span>
+          </div>
+
+          <div id="donutChartWrapper" class="flex flex-col sm:flex-row items-center gap-5">
+            <!-- SVG Donut Chart -->
+            <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+              <svg id="donutSvg" viewBox="0 0 160 160" class="w-full h-full -rotate-90"></svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4 pointer-events-none">
+                <span id="donutCenterLabel" class="text-[10px] font-medium text-slate-400">Total Keluar</span>
+                <span id="donutCenterValue" class="text-xs font-bold text-slate-800 dark:text-white mt-0.5 truncate max-w-[100px]">Rp 0</span>
+                <span id="donutCenterPct" class="text-[10px] font-semibold text-emerald-500 hidden">100%</span>
+              </div>
+            </div>
+
+            <!-- Legenda Kategori -->
+            <div id="donutLegend" class="w-full flex-1 space-y-2">
+              <p class="text-xs text-slate-400 text-center py-4">Belum ada pengeluaran di bulan ini.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- PERBANDINGAN ANTAR BULAN -->
+        <div class="flex items-center justify-between pt-1">
           <div>
-            <h2 class="text-base font-bold">Perbandingan Antar Bulan</h2>
-            <p class="text-xs text-slate-400">Pemasukan baru vs pengeluaran (tanpa saldo bawaan)</p>
+            <h3 class="text-sm font-bold">Perbandingan Antar Bulan</h3>
+            <p class="text-[11px] text-slate-400">Pemasukan baru vs pengeluaran (tanpa saldo bawaan)</p>
           </div>
           <select id="yearFilter" class="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-1.5 outline-none"></select>
         </div>
@@ -175,7 +241,7 @@
         </section>
       </div>
 
-      <!-- ==================== VIEW 5: AKUN & PENGATURAN ==================== -->
+      <!-- ==================== VIEW 4: AKUN & PENGATURAN ==================== -->
       <div id="view-account" class="tab-view hidden space-y-4">
         <h2 class="text-base font-bold">Akun & Pengaturan</h2>
 
@@ -218,46 +284,71 @@
       </div>
     </main>
 
-    <!-- FLOATING BOTTOM NAVIGATION BAR (5 TOMBOL) -->
-    <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md bg-slate-900/95 backdrop-blur-md text-slate-400 rounded-full px-3 py-2 shadow-xl border border-slate-800 flex items-center justify-between">
-      <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 text-white transition">
-        <div class="nav-pill w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center transition shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
-          </svg>
-        </div>
-      </button>
+    <!-- BACKDROP SPEED DIAL FAB -->
+    <div id="fabBackdrop" class="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[1px] hidden"></div>
 
-      <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
-        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
-          </svg>
-        </div>
-      </button>
+    <!-- FLOATING ACTION BUTTON (+) POJOK KANAN BAWAH + PILIHAN -->
+    <div class="fixed bottom-24 right-4 sm:right-[max(1rem,calc(50%-16.5rem))] z-40 flex flex-col items-end gap-2.5">
+      <!-- Pilihan Cepat (Muncul saat tombol + ditekan) -->
+      <div id="fabMenu" class="hidden flex-col items-end gap-2">
+        <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition">
+          <span>Uang Masuk</span>
+          <span class="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">💰</span>
+        </button>
+        <button id="fabOptionExpense" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition">
+          <span>Uang Keluar</span>
+          <span class="w-7 h-7 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm">💸</span>
+        </button>
+      </div>
 
-      <!-- Tengah: Tombol Utama Input (+) -->
-      <button id="btnOpenAddSheet" class="mx-1 w-14 h-14 -mt-6 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/30 border-4 border-slate-900 flex items-center justify-center transition active:scale-90 shrink-0">
-        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+      <!-- Tombol Utama (+) -->
+      <button id="btnFabMain" type="button" aria-label="Tambah Transaksi"
+        class="w-14 h-14 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 shadow-xl shadow-slate-900/25 dark:shadow-emerald-500/30 flex items-center justify-center transition-transform duration-200 active:scale-90">
+        <svg id="fabPlusIcon" class="w-7 h-7 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
         </svg>
       </button>
+    </div>
 
-      <button onclick="switchTab('compare')" data-nav="compare" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
-        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/>
-          </svg>
-        </div>
-      </button>
+    <!-- BOTTOM NAVIGATION BAR (4 MENU RATA) -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-xl mx-auto px-2 py-1.5 flex items-center justify-around">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition">
+          <div class="nav-pill px-3.5 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-bold">Beranda</span>
+        </button>
 
-      <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 transition">
-        <div class="nav-pill w-10 h-10 rounded-full flex items-center justify-center transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"/>
-          </svg>
-        </div>
-      </button>
+        <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-medium">Transaksi</span>
+        </button>
+
+        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-medium">Analitik</span>
+        </button>
+
+        <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"/>
+            </svg>
+          </div>
+          <span class="text-[10px] font-medium">Akun</span>
+        </button>
+      </div>
     </nav>
   </div>
 
@@ -317,7 +408,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { initializeFirestore, persistentLocalCache, collection, addDoc, updateDoc, deleteDoc, doc, query, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -333,17 +424,18 @@
     const app = initializeApp(firebaseConfig);
     try { getAnalytics(app); } catch (_) {}
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = initializeFirestore(app, { localCache: persistentLocalCache() });
     const provider = new GoogleAuthProvider();
 
     const EXPENSE_CATEGORIES = [
-      { id: "Makan & Minum", icon: "🍜", color: "bg-amber-500" },
-      { id: "Transport & Bensin", icon: "⛽", color: "bg-blue-500" },
-      { id: "Belanja Bulanan", icon: "🛒", color: "bg-emerald-500" },
-      { id: "Tagihan & Kos", icon: "⚡", color: "bg-purple-500" },
-      { id: "Jajan & Kopi", icon: "☕", color: "bg-rose-500" },
-      { id: "Kebutuhan Harian", icon: "🧴", color: "bg-cyan-500" },
-      { id: "Lainnya", icon: "📦", color: "bg-slate-500" }
+      { id: "Makan & Minum", icon: "🍜", color: "bg-amber-500", hex: "#f59e0b" },
+      { id: "Transport & Bensin", icon: "⛽", color: "bg-blue-500", hex: "#3b82f6" },
+      { id: "Belanja Bulanan", icon: "🛒", color: "bg-emerald-500", hex: "#10b981" },
+      { id: "Tagihan & Kos", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
+      { id: "Jajan & Kopi", icon: "☕", color: "bg-rose-500", hex: "#f43f5e" },
+      { id: "Kebutuhan Harian", icon: "🧴", color: "bg-cyan-500", hex: "#06b6d4" },
+      { id: "Lainnya", icon: "📦", color: "bg-slate-500", hex: "#64748b" }
     ];
 
     const INCOME_CATEGORIES = [
@@ -363,7 +455,11 @@
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let allUserTransactions = [];
+    let hideBalances = localStorage.getItem("jejak_uang_privacy") === "1";
+    let isFabOpen = false;
+    let selectedDonutCategory = null;
 
+    const authSplash = document.getElementById("authSplash");
     const loginScreen = document.getElementById("loginScreen");
     const appScreen = document.getElementById("appScreen");
     const statusBanner = document.getElementById("statusBanner");
@@ -377,6 +473,10 @@
     const inputNote = document.getElementById("inputNote");
     const filterCategory = document.getElementById("filterCategory");
     const searchInput = document.getElementById("searchInput");
+
+    const fabMenu = document.getElementById("fabMenu");
+    const fabBackdrop = document.getElementById("fabBackdrop");
+    const fabPlusIcon = document.getElementById("fabPlusIcon");
 
     function getTodayStr() {
       const now = new Date();
@@ -431,7 +531,10 @@
     function updateMonthLabel() {
       const [y, m] = monthFilter.value.split("-");
       const dateObj = new Date(Number(y), Number(m) - 1, 1);
-      monthDisplay.textContent = dateObj.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+      const label = dateObj.toLocaleDateString("id-ID", { month: "short", year: "numeric" });
+      monthDisplay.textContent = label;
+      const donutBadge = document.getElementById("donutMonthBadge");
+      if (donutBadge) donutBadge.textContent = label;
     }
     updateMonthLabel();
 
@@ -445,11 +548,54 @@
       localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
     };
 
+    // Privacy toggle (Sembunyikan / Tampilkan angka di Beranda)
+    function updatePrivacyButtonUI() {
+      document.getElementById("privacyIcon").textContent = hideBalances ? "🙈" : "👁️";
+      document.getElementById("privacyLabel").textContent = hideBalances ? "Tampilkan" : "Sembunyikan";
+    }
+    updatePrivacyButtonUI();
+
+    document.getElementById("btnTogglePrivacy").onclick = () => {
+      hideBalances = !hideBalances;
+      localStorage.setItem("jejak_uang_privacy", hideBalances ? "1" : "0");
+      updatePrivacyButtonUI();
+      renderActiveMonthViews();
+    };
+
+    // Kontrol Speed Dial FAB (+)
+    function setFabOpen(open) {
+      isFabOpen = open;
+      if (open) {
+        fabMenu.classList.remove("hidden");
+        fabMenu.classList.add("flex");
+        fabBackdrop.classList.remove("hidden");
+        fabPlusIcon.classList.add("rotate-45");
+      } else {
+        fabMenu.classList.add("hidden");
+        fabMenu.classList.remove("flex");
+        fabBackdrop.classList.add("hidden");
+        fabPlusIcon.classList.remove("rotate-45");
+      }
+    }
+
+    document.getElementById("btnFabMain").onclick = () => setFabOpen(!isFabOpen);
+    fabBackdrop.onclick = () => setFabOpen(false);
+    document.getElementById("fabOptionExpense").onclick = () => {
+      setFabOpen(false);
+      openAddSheet("expense");
+    };
+    document.getElementById("fabOptionIncome").onclick = () => {
+      setFabOpen(false);
+      openAddSheet("income");
+    };
+
+    // Navigasi 4 Menu Bawah
     window.switchTab = (tabName) => {
+      setFabOpen(false);
       document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
       document.getElementById(`view-${tabName}`).classList.remove("hidden");
 
-      if (tabName === "home" || tabName === "history") {
+      if (tabName === "home" || tabName === "history" || tabName === "analytics") {
         monthPickerWrapper.classList.remove("hidden");
       } else {
         monthPickerWrapper.classList.add("hidden");
@@ -457,14 +603,19 @@
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
         const pill = btn.querySelector(".nav-pill");
+        const label = btn.querySelector("span");
         if (btn.dataset.nav === tabName) {
-          pill.className = "nav-pill w-10 h-10 rounded-full bg-white text-slate-900 flex items-center justify-center transition shadow-sm";
+          btn.className = "nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition";
+          pill.className = "nav-pill px-3.5 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition";
+          label.className = "text-[10px] font-bold";
         } else {
-          pill.className = "nav-pill w-10 h-10 rounded-full text-slate-400 hover:text-white flex items-center justify-center transition";
+          btn.className = "nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition";
+          pill.className = "nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition";
+          label.className = "text-[10px] font-medium";
         }
       });
 
-      if (tabName === "compare") renderComparison();
+      if (tabName === "analytics") renderAnalytics();
     };
 
     function renderFormCategories() {
@@ -584,7 +735,6 @@
       addSheetModal.classList.remove("flex");
     }
 
-    document.getElementById("btnOpenAddSheet").onclick = () => openAddSheet("expense");
     document.getElementById("btnQuickIncome").onclick = () => openAddSheet("income");
     document.getElementById("btnCloseAddSheet").onclick = closeAddSheet;
     addSheetModal.onclick = (e) => { if (e.target === addSheetModal) closeAddSheet(); };
@@ -595,6 +745,7 @@
     });
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
+    const displayRp = (num) => (hideBalances ? "Rp ••••••" : formatRp(num));
 
     document.querySelectorAll(".type-tab").forEach(btn => {
       btn.onclick = () => {
@@ -625,6 +776,7 @@
     };
 
     onAuthStateChanged(auth, (user) => {
+      authSplash.classList.add("hidden");
       if (user) {
         currentUser = user;
         document.getElementById("accountName").textContent = user.displayName || "Pengguna";
@@ -638,7 +790,7 @@
           allUserTransactions = cached;
           populateYearOptions();
           renderActiveMonthViews();
-          renderComparison();
+          renderAnalytics();
         }
 
         subscribeAllTransactions();
@@ -678,7 +830,7 @@
           saveLocalBackup(currentUser.uid, freshList);
           populateYearOptions();
           renderActiveMonthViews();
-          renderComparison();
+          renderAnalytics();
         },
         (error) => {
           console.error("Firestore error:", error);
@@ -700,10 +852,12 @@
     }
 
     monthFilter.addEventListener("change", () => {
+      selectedDonutCategory = null;
       updateMonthLabel();
       renderActiveMonthViews();
+      renderAnalytics();
     });
-    yearFilter.addEventListener("change", renderComparison);
+    yearFilter.addEventListener("change", renderAnalytics);
     filterCategory.addEventListener("change", renderActiveMonthViews);
     searchInput.addEventListener("input", renderActiveMonthViews);
 
@@ -754,6 +908,7 @@
           monthFilter.value = date.slice(0, 7);
           updateMonthLabel();
           renderActiveMonthViews();
+          renderAnalytics();
         }
       } catch (err) {
         alert("Gagal menyimpan: " + err.message);
@@ -792,20 +947,43 @@
         .reduce((sum, item) => sum + item.amount, 0);
       const sisa = totalIncAll - totalExp;
 
-      document.getElementById("totalExpense").textContent = formatRp(totalExp);
+      document.getElementById("totalExpense").textContent = displayRp(totalExp);
       document.getElementById("txCountBadge").textContent = `${expenses.length} keluar`;
-      document.getElementById("totalIncome").textContent = formatRp(totalIncAll);
+      document.getElementById("totalIncome").textContent = displayRp(totalIncAll);
+
+      // Update Lencana Status Kesehatan Keuangan
+      const healthEl = document.getElementById("healthBadge");
+      if (totalIncAll === 0 && totalExp === 0) {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
+        healthEl.textContent = "✨ Mulai catat pemasukan & pengeluaran bulan ini";
+      } else if (totalIncAll === 0 && totalExp > 0) {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
+        healthEl.textContent = "💡 Catat dana tersedia agar sisa uang terpantau";
+      } else if (sisa < 0) {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25";
+        healthEl.textContent = "⚠️ Pengeluaran melebihi dana tersedia";
+      } else if (totalExp / totalIncAll <= 0.7) {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
+        healthEl.textContent = "😊 Keuanganmu sehat banget!";
+      } else {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
+        healthEl.textContent = "⚡ Sisa dana mulai menipis, jaga ritme belanja";
+      }
 
       const carryNoteEl = document.getElementById("carryOverNote");
       if (carryOverAmount > 0) {
-        carryNoteEl.textContent = `Termasuk sisa lalu ${formatRp(carryOverAmount)}`;
+        carryNoteEl.textContent = hideBalances ? "Termasuk sisa lalu" : `Termasuk sisa lalu ${formatRp(carryOverAmount)}`;
         carryNoteEl.classList.remove("hidden");
       } else {
         carryNoteEl.classList.add("hidden");
       }
 
       const sisaEl = document.getElementById("remainingBalance");
-      sisaEl.textContent = (sisa < 0 ? "-Rp " : "Rp ") + Math.abs(sisa).toLocaleString("id-ID");
+      if (hideBalances) {
+        sisaEl.textContent = "Rp ••••••";
+      } else {
+        sisaEl.textContent = (sisa < 0 ? "-Rp " : "Rp ") + Math.abs(sisa).toLocaleString("id-ID");
+      }
       sisaEl.className = `text-sm font-bold truncate ${sisa < 0 ? "text-rose-400" : "text-white"}`;
 
       const breakdownEl = document.getElementById("categoryBreakdown");
@@ -825,7 +1003,7 @@
             <div>
               <div class="flex justify-between mb-1">
                 <span class="text-slate-200">${catObj.icon} ${escapeHtml(catName)} <span class="text-slate-400">(${pct}%)</span></span>
-                <span class="font-semibold text-white">${formatRp(catTotal)}</span>
+                <span class="font-semibold text-white">${displayRp(catTotal)}</span>
               </div>
               <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
                 <div class="${catObj.color} h-full rounded-full" style="width: ${pct}%"></div>
@@ -835,8 +1013,9 @@
         }).join("");
       }
 
+      // Transaksi Terbaru di Beranda
       const recentEl = document.getElementById("recentTransactions");
-      const recentItems = monthTx.slice(0, 3);
+      const recentItems = monthTx.slice(0, 4);
       if (recentItems.length === 0) {
         recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Belum ada transaksi di bulan ini.</p>`;
       } else {
@@ -844,23 +1023,30 @@
           const isIncome = item.type === "income";
           const icon = getCategoryIcon(item.category, item.type);
           const dateLabel = new Date(item.date + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+          const badgeBg = isIncome ? "bg-emerald-500/10" : "bg-slate-100 dark:bg-slate-800";
+          const amountLabel = hideBalances
+            ? displayRp(item.amount)
+            : `${isIncome ? "+" : "-"}${formatRp(item.amount)}`;
           return `
             <div class="flex items-center justify-between py-2.5 gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-lg">${icon}</span>
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-xl ${badgeBg} flex items-center justify-center text-base shrink-0">
+                  ${icon}
+                </div>
                 <div class="min-w-0">
-                  <p class="text-sm font-medium truncate">${escapeHtml(item.note)}</p>
-                  <p class="text-[11px] text-slate-400">${dateLabel} · ${escapeHtml(item.category)}</p>
+                  <p class="text-sm font-semibold truncate">${escapeHtml(item.note)}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${dateLabel} · ${escapeHtml(item.category)}</p>
                 </div>
               </div>
               <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
-                ${isIncome ? "+ " : ""}${formatRp(item.amount)}
+                ${amountLabel}
               </span>
             </div>
           `;
         }).join("");
       }
 
+      // Tab Riwayat Transaksi
       const catFilter = filterCategory.value;
       const keyword = searchInput.value.toLowerCase().trim();
       const filtered = monthTx.filter(item => {
@@ -903,7 +1089,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-sm font-bold mr-1 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
-                  ${isIncome ? "+ " : ""}${formatRp(item.amount)}
+                  ${isIncome ? "+" : "-"}${formatRp(item.amount)}
                 </span>
                 <button onclick="openEditSheet('${safeId}')" title="Ubah" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition">✎</button>
                 <button onclick="deleteTransaction('${safeId}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition">✕</button>
@@ -924,7 +1110,101 @@
       }).join("");
     }
 
-    function renderComparison() {
+    // Render Tab Analitik: Donut Chart (O-Bar) + Perbandingan Antar Bulan
+    function renderDonutChart() {
+      const selectedMonth = monthFilter.value;
+      const expenses = allUserTransactions.filter(t => t.month === selectedMonth && t.type === "expense");
+      const totalExp = expenses.reduce((s, i) => s + i.amount, 0);
+
+      const svg = document.getElementById("donutSvg");
+      const legendEl = document.getElementById("donutLegend");
+      const centerLabel = document.getElementById("donutCenterLabel");
+      const centerValue = document.getElementById("donutCenterValue");
+      const centerPct = document.getElementById("donutCenterPct");
+
+      const radius = 58;
+      const circumference = 2 * Math.PI * radius;
+
+      if (expenses.length === 0 || totalExp === 0) {
+        svg.innerHTML = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="currentColor" stroke-width="22" class="text-slate-100 dark:text-slate-800" />`;
+        centerLabel.textContent = "Total Keluar";
+        centerValue.textContent = "Rp 0";
+        centerPct.classList.add("hidden");
+        legendEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada pengeluaran di bulan ini.</p>`;
+        return;
+      }
+
+      const totalsByCat = {};
+      expenses.forEach(item => {
+        totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
+      });
+      const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
+
+      let accumulatedOffset = 0;
+      const circlesHtml = sortedCats.map(([catName, catTotal]) => {
+        const catObj = EXPENSE_CATEGORIES.find(c => c.id === catName) || { hex: "#64748b" };
+        const fraction = catTotal / totalExp;
+        const dashLength = Math.max(fraction * circumference - 2, 1);
+        const dashOffset = -accumulatedOffset;
+        accumulatedOffset += fraction * circumference;
+        const isSelected = selectedDonutCategory === catName;
+        const strokeWidth = isSelected ? 26 : 22;
+
+        return `<circle cx="80" cy="80" r="${radius}" fill="none"
+          stroke="${catObj.hex}" stroke-width="${strokeWidth}"
+          stroke-dasharray="${dashLength} ${circumference}"
+          stroke-dashoffset="${dashOffset}"
+          class="cursor-pointer transition-all duration-200"
+          onclick="selectDonutSegment('${escapeHtml(catName)}')" />`;
+      }).join("");
+
+      svg.innerHTML = circlesHtml;
+
+      // Update teks tengah Donut
+      if (selectedDonutCategory && totalsByCat[selectedDonutCategory]) {
+        const selVal = totalsByCat[selectedDonutCategory];
+        const selPct = Math.round((selVal / totalExp) * 100);
+        centerLabel.textContent = selectedDonutCategory;
+        centerValue.textContent = formatRp(selVal);
+        centerPct.textContent = `${selPct}% dari total`;
+        centerPct.classList.remove("hidden");
+      } else {
+        centerLabel.textContent = "Total Keluar";
+        centerValue.textContent = formatRp(totalExp);
+        centerPct.classList.add("hidden");
+      }
+
+      // Render legenda di samping Donut
+      legendEl.innerHTML = sortedCats.map(([catName, catTotal]) => {
+        const catObj = EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦", hex: "#64748b" };
+        const pct = Math.round((catTotal / totalExp) * 100);
+        const isSelected = selectedDonutCategory === catName;
+        return `
+          <div onclick="selectDonutSegment('${escapeHtml(catName)}')"
+            class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl cursor-pointer transition ${
+              isSelected ? "bg-slate-100 dark:bg-slate-800 ring-1 ring-slate-300 dark:ring-slate-700" : "hover:bg-slate-50 dark:hover:bg-slate-800/50"
+            }">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${catObj.hex}"></span>
+              <span class="text-xs font-medium truncate">${catObj.icon} ${escapeHtml(catName)}</span>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="text-xs font-bold block">${formatRp(catTotal)}</span>
+              <span class="text-[10px] text-slate-400">${pct}%</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.selectDonutSegment = (catName) => {
+      selectedDonutCategory = selectedDonutCategory === catName ? null : catName;
+      renderDonutChart();
+    };
+
+    function renderAnalytics() {
+      renderDonutChart();
+
       const selectedYear = yearFilter.value || getTodayStr().slice(0, 4);
       const monthsData = [];
 
