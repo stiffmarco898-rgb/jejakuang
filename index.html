@@ -62,10 +62,7 @@
     <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <img src="./icon-512.png" alt="Jejak Uang" class="w-8 h-8 rounded-xl shadow-sm object-cover" />
-        <div>
-          <h1 class="text-sm font-bold tracking-tight leading-tight">Jejak Uang</h1>
-          <p class="text-[10px] text-slate-400 leading-tight">Catat sedikit tiap hari</p>
-        </div>
+        <h1 class="text-base font-bold tracking-tight">Jejak Uang</h1>
       </div>
 
       <!-- Pemilih Bulan -->
@@ -106,12 +103,7 @@
           <!-- Bar Uang Masuk & Sisa Uang -->
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="bg-slate-800/80 rounded-2xl p-3 border border-slate-700/60">
-              <div class="flex items-center justify-between gap-1 mb-1">
-                <span class="text-[11px] text-slate-400 whitespace-nowrap">Dana Tersedia</span>
-                <button id="btnQuickIncome" class="text-[10px] font-bold bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 px-2 py-0.5 rounded-md transition">
-                  + Catat
-                </button>
-              </div>
+              <span class="block text-[11px] text-slate-400 mb-1 whitespace-nowrap">Dana Tersedia</span>
               <p id="totalIncome" class="text-sm font-bold text-emerald-400 truncate">Rp 0</p>
               <p id="carryOverNote" class="text-[10px] text-slate-400 truncate mt-0.5 hidden"></p>
             </div>
@@ -735,7 +727,6 @@
       addSheetModal.classList.remove("flex");
     }
 
-    document.getElementById("btnQuickIncome").onclick = () => openAddSheet("income");
     document.getElementById("btnCloseAddSheet").onclick = closeAddSheet;
     addSheetModal.onclick = (e) => { if (e.target === addSheetModal) closeAddSheet(); };
 
@@ -1024,9 +1015,6 @@
           const icon = getCategoryIcon(item.category, item.type);
           const dateLabel = new Date(item.date + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
           const badgeBg = isIncome ? "bg-emerald-500/10" : "bg-slate-100 dark:bg-slate-800";
-          const amountLabel = hideBalances
-            ? displayRp(item.amount)
-            : `${isIncome ? "+" : "-"}${formatRp(item.amount)}`;
           return `
             <div class="flex items-center justify-between py-2.5 gap-3">
               <div class="flex items-center gap-3 min-w-0">
@@ -1035,11 +1023,11 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-semibold truncate">${escapeHtml(item.note)}</p>
-                  <p class="text-[11px] text-slate-400 truncate">${dateLabel} · ${escapeHtml(item.category)}</p>
+                  <p class="text-[11px] text-slate-400">${dateLabel} · ${escapeHtml(item.category)}</p>
                 </div>
               </div>
               <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
-                ${amountLabel}
+                ${displayRp(item.amount)}
               </span>
             </div>
           `;
