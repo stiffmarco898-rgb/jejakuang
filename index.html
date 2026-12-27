@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
   <title>Jejak Uang</title>
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -20,9 +22,7 @@
   <!-- LAYAR LOGIN -->
   <div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-6">
     <div class="w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl p-8 shadow-sm border border-slate-200/80 dark:border-slate-800 text-center">
-      <div class="w-16 h-16 bg-slate-900 dark:bg-emerald-500 text-white rounded-2xl flex items-center justify-center text-3xl mx-auto mb-5 shadow-md">
-        💸
-      </div>
+      <img src="./icon-512.png" alt="Logo Jejak Uang" class="w-20 h-20 rounded-2xl mx-auto mb-5 shadow-md object-cover" />
       <h1 class="text-2xl font-bold tracking-tight mb-2">Jejak Uang</h1>
       <p class="text-sm text-slate-500 dark:text-slate-400 mb-8 leading-relaxed">
         Pantau kemana dan untuk apa saja uangmu keluar tiap bulan, lengkap dengan catatan gaji & sisa dana.
@@ -42,22 +42,23 @@
 
   <!-- LAYAR UTAMA APLIKASI -->
   <div id="appScreen" class="hidden max-w-xl mx-auto pb-20">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-20 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <img id="userPhoto" src="" alt="User" class="w-8 h-8 rounded-full border border-slate-300 dark:border-slate-700 object-cover" />
-        <div>
-          <p id="userName" class="text-xs font-semibold leading-tight">Pengguna</p>
-          <p class="text-[11px] text-slate-400">Jejak Uang</p>
+    <!-- Top Bar / Header dengan Icon Aplikasi -->
+    <header class="sticky top-0 z-20 bg-slate-50/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icon-512.png" alt="Jejak Uang" class="w-9 h-9 rounded-xl shadow-xs object-cover shrink-0" />
+        <div class="min-w-0">
+          <h1 class="text-sm font-bold tracking-tight leading-tight">Jejak Uang</h1>
+          <p id="userName" class="text-[11px] text-slate-400 truncate">Pengguna</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <input type="month" id="monthFilter" class="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5 outline-none" />
+      <div class="flex items-center gap-1.5 shrink-0">
+        <input type="month" id="monthFilter" class="text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1.5 outline-none" />
         <button id="btnTheme" title="Ganti Tema" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
           🌓
         </button>
-        <button id="btnLogout" title="Keluar Akun" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-rose-500 font-medium">
-          Keluar
+        <button id="btnLogout" title="Keluar Akun" class="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-rose-500 font-medium">
+          <img id="userPhoto" src="" alt="User" class="w-5 h-5 rounded-full object-cover" />
+          <span>Keluar</span>
         </button>
       </div>
     </header>
@@ -282,7 +283,6 @@
     };
 
     function initCategories() {
-      // Chips Pengeluaran
       const expContainer = document.getElementById("categoryChips");
       expContainer.innerHTML = "";
       EXPENSE_CATEGORIES.forEach(cat => {
@@ -302,7 +302,6 @@
         expContainer.appendChild(btn);
       });
 
-      // Chips Uang Masuk
       const incContainer = document.getElementById("incomeChips");
       incContainer.innerHTML = "";
       INCOME_CATEGORIES.forEach(cat => {
@@ -322,7 +321,6 @@
         incContainer.appendChild(btn);
       });
 
-      // Dropdown Filter Semua Pos
       if (filterCategory.options.length === 1) {
         EXPENSE_CATEGORIES.forEach(cat => {
           const opt = document.createElement("option");
@@ -340,7 +338,6 @@
     }
     initCategories();
 
-    // Format Ribuan Otomatis
     const formatNumberInput = (e) => {
       const raw = e.target.value.replace(/\D/g, "");
       e.target.value = raw ? Number(raw).toLocaleString("id-ID") : "";
@@ -350,7 +347,6 @@
 
     const formatRp = (num) => "Rp " + Number(num || 0).toLocaleString("id-ID");
 
-    // Modal Uang Masuk Controls
     document.getElementById("btnOpenIncomeModal").onclick = () => {
       incomeDate.value = inputDate.value || todayStr;
       incomeModal.classList.remove("hidden");
@@ -364,7 +360,6 @@
     document.getElementById("btnCloseIncomeModal").onclick = closeIncomeModal;
     incomeModal.onclick = (e) => { if (e.target === incomeModal) closeIncomeModal(); };
 
-    // Tab Jenis Transaksi
     document.querySelectorAll(".type-tab").forEach(btn => {
       btn.onclick = () => {
         activeTypeTab = btn.dataset.type;
@@ -376,7 +371,6 @@
       };
     });
 
-    // Auth
     document.getElementById("btnLoginGoogle").onclick = async () => {
       const errEl = document.getElementById("loginError");
       errEl.classList.add("hidden");
@@ -405,7 +399,6 @@
       }
     });
 
-    // Firestore Real-Time Listener
     function subscribeTransactions() {
       if (!currentUser) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
@@ -430,7 +423,6 @@
     filterCategory.addEventListener("change", renderDashboard);
     searchInput.addEventListener("input", renderDashboard);
 
-    // Simpan Pengeluaran
     document.getElementById("expenseForm").onsubmit = async (e) => {
       e.preventDefault();
       if (!currentUser) return;
@@ -467,7 +459,6 @@
       }
     };
 
-    // Simpan Uang Masuk
     document.getElementById("incomeForm").onsubmit = async (e) => {
       e.preventDefault();
       if (!currentUser) return;
@@ -517,7 +508,6 @@
       return (EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦" }).icon;
     }
 
-    // Render Ringkasan & Rincian
     function renderDashboard() {
       const expenses = currentMonthTransactions.filter(t => t.type === "expense");
       const incomes = currentMonthTransactions.filter(t => t.type === "income");
@@ -534,7 +524,6 @@
       sisaEl.textContent = (sisa < 0 ? "-Rp " : "Rp ") + Math.abs(sisa).toLocaleString("id-ID");
       sisaEl.className = `text-sm font-bold truncate ${sisa < 0 ? "text-rose-400" : "text-white"}`;
 
-      // Breakdown Kategori Pengeluaran
       const breakdownEl = document.getElementById("categoryBreakdown");
       if (expenses.length === 0) {
         breakdownEl.innerHTML = `<p class="text-slate-400 text-center py-1">Belum ada pengeluaran di bulan ini</p>`;
@@ -562,7 +551,6 @@
         }).join("");
       }
 
-      // Filter List Transaksi
       const catFilter = filterCategory.value;
       const keyword = searchInput.value.toLowerCase().trim();
       const filtered = currentMonthTransactions.filter(item => {
@@ -578,7 +566,6 @@
         return;
       }
 
-      // Kelompokkan per Tanggal
       const grouped = {};
       filtered.forEach(item => {
         if (!grouped[item.date]) grouped[item.date] = [];
@@ -625,7 +612,6 @@
       }).join("");
     }
 
-    // Salin ke Clipboard Format Google Sheets (TSV)
     document.getElementById("btnCopySheets").onclick = async () => {
       if (currentMonthTransactions.length === 0) return alert("Belum ada data di bulan ini.");
       const header = ["Tanggal", "Bulan_Tahun", "Jenis", "Kategori", "Keterangan", "Nominal"].join("\t");
