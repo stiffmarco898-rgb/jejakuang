@@ -27,7 +27,7 @@
     .animate-pop { animation: popIn 0.16s ease-out forwards; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors">
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-hidden transition-colors">
 
   <!-- SPLASH LOADING AWAL -->
   <div id="authSplash" class="min-h-screen flex flex-col items-center justify-center p-6">
@@ -157,10 +157,10 @@
           <button type="button" data-type="income" class="type-tab py-1.5 rounded-lg text-slate-500 dark:text-slate-400 transition">Uang Masuk</button>
         </div>
 
-        <div class="flex gap-2">
-          <input type="text" id="searchInput" placeholder="Cari barang, gaji, keperluan..."
-            class="flex-1 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
-          <select id="filterCategory" class="text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2.5 outline-none">
+        <div class="flex items-center gap-2 w-full min-w-0">
+          <input type="text" id="searchInput" placeholder="Cari barang, gaji..."
+            class="flex-1 min-w-0 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
+          <select id="filterCategory" class="w-36 shrink-0 truncate text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2.5 outline-none">
             <option value="ALL">Semua Pos</option>
           </select>
         </div>
@@ -1026,8 +1026,8 @@
                   <p class="text-[11px] text-slate-400">${dateLabel} · ${escapeHtml(item.category)}</p>
                 </div>
               </div>
-              <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
-                ${displayRp(item.amount)}
+              <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500/85 dark:text-rose-400/90"}">
+                ${hideBalances ? "" : isIncome ? "+" : "-"}${displayRp(item.amount)}
               </span>
             </div>
           `;
@@ -1076,7 +1076,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-sm font-bold mr-1 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-slate-800 dark:text-slate-100"}">
+                <span class="text-sm font-bold mr-1 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500/85 dark:text-rose-400/90"}">
                   ${isIncome ? "+" : "-"}${formatRp(item.amount)}
                 </span>
                 <button onclick="openEditSheet('${safeId}')" title="Ubah" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition">✎</button>
