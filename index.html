@@ -81,22 +81,28 @@
       <div id="view-home" class="tab-view space-y-4">
         <section class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm border border-slate-800">
           <div class="flex justify-between items-center mb-1">
-            <span class="text-xs text-slate-400 font-medium">Total Uang Keluar</span>
             <div class="flex items-center gap-2">
-              <button id="btnTogglePrivacy" type="button" class="text-[11px] text-slate-400 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/80 transition">
-                <span id="privacyIcon">👁️</span>
-                <span id="privacyLabel">Sembunyikan</span>
+              <span class="text-xs text-slate-400 font-medium">Total Uang Keluar</span>
+              <button id="btnTogglePrivacy" type="button" aria-label="Sembunyikan atau tampilkan nominal" title="Sembunyikan / Tampilkan nominal"
+                class="w-7 h-7 rounded-full bg-slate-800/90 hover:bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                <svg id="privacyEyeOpen" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg id="privacyEyeClosed" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 0 0 2.83 2.83M9.36 5.37A9.77 9.77 0 0 1 12 5.25c6 0 9.75 6.75 9.75 6.75a16.8 16.8 0 0 1-3.16 3.96M6.23 6.23C3.92 7.86 2.25 12 2.25 12s3.75 6.75 9.75 6.75c1.73 0 3.31-.47 4.69-1.23"/>
+                </svg>
               </button>
-              <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
             </div>
+            <span id="txCountBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2.5 py-0.5 rounded-full">0 keluar</span>
           </div>
 
           <div id="totalExpense" class="text-3xl font-bold tracking-tight mb-2.5">Rp 0</div>
 
           <!-- Lencana Status Kesehatan Keuangan -->
           <div class="mb-4">
-            <span id="healthBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-              ✨ Belum ada pengeluaran tercatat
+            <span id="healthBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+              Belum ada catatan bulan ini
             </span>
           </div>
 
@@ -279,15 +285,15 @@
     <!-- BACKDROP SPEED DIAL FAB -->
     <div id="fabBackdrop" class="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[1px] hidden"></div>
 
-    <!-- FLOATING ACTION BUTTON (+) POJOK KANAN BAWAH + PILIHAN -->
-    <div class="fixed bottom-24 right-4 sm:right-[max(1rem,calc(50%-16.5rem))] z-40 flex flex-col items-end gap-2.5">
+    <!-- FLOATING ACTION BUTTON (+) TENGAH BAWAH + PILIHAN -->
+    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5">
       <!-- Pilihan Cepat (Muncul saat tombol + ditekan) -->
-      <div id="fabMenu" class="hidden flex-col items-end gap-2">
-        <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition">
+      <div id="fabMenu" class="hidden flex-col items-center gap-2">
+        <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
           <span>Uang Masuk</span>
           <span class="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">💰</span>
         </button>
-        <button id="fabOptionExpense" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition">
+        <button id="fabOptionExpense" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
           <span>Uang Keluar</span>
           <span class="w-7 h-7 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm">💸</span>
         </button>
@@ -396,6 +402,56 @@
     </div>
   </div>
 
+  <!-- MODAL KONFIRMASI HAPUS TRANSAKSI (KUSTOM) -->
+  <div id="deleteConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl text-center">
+      <div class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-bold mb-1">Hapus Catatan?</h3>
+      <p id="deleteConfirmSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
+        Catatan transaksi ini akan dihapus permanen.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnCancelDelete" type="button"
+          class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Batal
+        </button>
+        <button id="btnConfirmDelete" type="button"
+          class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition active:scale-[0.98]">
+          Hapus
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI KELUAR AKUN (KUSTOM) -->
+  <div id="logoutConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="animate-pop w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-2xl text-center">
+      <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/>
+        </svg>
+      </div>
+      <h3 class="text-base font-bold mb-1">Keluar dari Akun?</h3>
+      <p id="logoutConfirmSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mb-5 leading-relaxed">
+        Kamu perlu masuk kembali dengan Google untuk mengakses catatanmu.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btnCancelLogout" type="button"
+          class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Batal
+        </button>
+        <button id="btnConfirmLogout" type="button"
+          class="py-2.5 px-4 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-rose-500 dark:hover:bg-rose-600 text-white transition active:scale-[0.98]">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Firebase SDK (Modular v10) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -424,7 +480,7 @@
       { id: "Makan & Minum", icon: "🍜", color: "bg-amber-500", hex: "#f59e0b" },
       { id: "Transport & Bensin", icon: "⛽", color: "bg-blue-500", hex: "#3b82f6" },
       { id: "Belanja Bulanan", icon: "🛒", color: "bg-emerald-500", hex: "#10b981" },
-      { id: "Tagihan & Cicilan", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
+      { id: "Tagihan & Kos", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
       { id: "Jajan & Kopi", icon: "☕", color: "bg-rose-500", hex: "#f43f5e" },
       { id: "Kebutuhan Harian", icon: "🧴", color: "bg-cyan-500", hex: "#06b6d4" },
       { id: "Lainnya", icon: "📦", color: "bg-slate-500", hex: "#64748b" }
@@ -443,6 +499,7 @@
     let formTxType = "expense";
     let selectedCategory = EXPENSE_CATEGORIES[0].id;
     let editingTxId = null;
+    let pendingDeleteId = null;
     let activeTypeTab = "ALL";
     let currentUser = null;
     let unsubscribeSnapshot = null;
@@ -460,6 +517,8 @@
     const monthPickerWrapper = document.getElementById("monthPickerWrapper");
     const yearFilter = document.getElementById("yearFilter");
     const addSheetModal = document.getElementById("addSheetModal");
+    const deleteConfirmModal = document.getElementById("deleteConfirmModal");
+    const logoutConfirmModal = document.getElementById("logoutConfirmModal");
     const inputDate = document.getElementById("inputDate");
     const inputAmount = document.getElementById("inputAmount");
     const inputNote = document.getElementById("inputNote");
@@ -540,10 +599,17 @@
       localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
     };
 
-    // Privacy toggle (Sembunyikan / Tampilkan angka di Beranda)
+    // Privacy toggle (ikon mata saja)
     function updatePrivacyButtonUI() {
-      document.getElementById("privacyIcon").textContent = hideBalances ? "🙈" : "👁️";
-      document.getElementById("privacyLabel").textContent = hideBalances ? "Tampilkan" : "Sembunyikan";
+      const eyeOpen = document.getElementById("privacyEyeOpen");
+      const eyeClosed = document.getElementById("privacyEyeClosed");
+      if (hideBalances) {
+        eyeOpen.classList.add("hidden");
+        eyeClosed.classList.remove("hidden");
+      } else {
+        eyeOpen.classList.remove("hidden");
+        eyeClosed.classList.add("hidden");
+      }
     }
     updatePrivacyButtonUI();
 
@@ -760,10 +826,24 @@
       }
     };
 
+    // Modal Kustom Logout
+    function closeLogoutModal() {
+      logoutConfirmModal.classList.add("hidden");
+      logoutConfirmModal.classList.remove("flex");
+    }
+
     document.getElementById("btnLogout").onclick = () => {
-      if (confirm(`Keluar dari akun ${currentUser?.displayName || currentUser?.email}?`)) {
-        signOut(auth);
-      }
+      const userLabel = currentUser?.displayName || currentUser?.email || "akun ini";
+      document.getElementById("logoutConfirmSubtitle").textContent = `Keluar dari ${userLabel}? Kamu bisa masuk kembali kapan saja dengan Google.`;
+      logoutConfirmModal.classList.remove("hidden");
+      logoutConfirmModal.classList.add("flex");
+    };
+
+    document.getElementById("btnCancelLogout").onclick = closeLogoutModal;
+    logoutConfirmModal.onclick = (e) => { if (e.target === logoutConfirmModal) closeLogoutModal(); };
+    document.getElementById("btnConfirmLogout").onclick = () => {
+      closeLogoutModal();
+      signOut(auth);
     };
 
     onAuthStateChanged(auth, (user) => {
@@ -908,12 +988,38 @@
       }
     };
 
-    window.deleteTransaction = async (id) => {
-      if (!currentUser || !confirm("Hapus catatan transaksi ini?")) return;
+    // Modal Kustom Hapus Transaksi
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      deleteConfirmModal.classList.add("hidden");
+      deleteConfirmModal.classList.remove("flex");
+    }
+
+    window.deleteTransaction = (id) => {
+      if (!currentUser) return;
+      const tx = allUserTransactions.find(t => t.id === id);
+      pendingDeleteId = id;
+      const subtitleEl = document.getElementById("deleteConfirmSubtitle");
+      if (tx) {
+        subtitleEl.textContent = `"${tx.note}" (${formatRp(tx.amount)}) akan dihapus permanen dari catatanmu.`;
+      } else {
+        subtitleEl.textContent = "Catatan transaksi ini akan dihapus permanen.";
+      }
+      deleteConfirmModal.classList.remove("hidden");
+      deleteConfirmModal.classList.add("flex");
+    };
+
+    document.getElementById("btnCancelDelete").onclick = closeDeleteModal;
+    deleteConfirmModal.onclick = (e) => { if (e.target === deleteConfirmModal) closeDeleteModal(); };
+
+    document.getElementById("btnConfirmDelete").onclick = async () => {
+      if (!currentUser || !pendingDeleteId) return;
+      const targetId = pendingDeleteId;
+      closeDeleteModal();
       try {
-        await writeFirestoreWithOfflineSupport(deleteDoc(doc(db, "users", currentUser.uid, "expenses", id)));
+        await writeFirestoreWithOfflineSupport(deleteDoc(doc(db, "users", currentUser.uid, "expenses", targetId)));
       } catch (err) {
-        alert("Gagal menghapus: " + err.message);
+        showBanner("Gagal menghapus catatan: " + err.message, true);
       }
     };
 
@@ -944,21 +1050,23 @@
 
       // Update Lencana Status Kesehatan Keuangan
       const healthEl = document.getElementById("healthBadge");
+      const isOverThreshold = totalExp > 2000000 || (totalIncAll > 0 && totalExp > (2 / 3) * totalIncAll);
+
       if (totalIncAll === 0 && totalExp === 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
-        healthEl.textContent = "✨ Mulai catat pemasukan & pengeluaran bulan ini";
+        healthEl.textContent = "Belum ada catatan bulan ini";
       } else if (totalIncAll === 0 && totalExp > 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
-        healthEl.textContent = "💡 Catat dana tersedia agar sisa uang terpantau";
+        healthEl.textContent = isOverThreshold ? "Dijaga pengeluarannya" : "Catat pemasukan agar saldo terpantau";
       } else if (sisa < 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25";
-        healthEl.textContent = "⚠️ Pengeluaran melebihi dana tersedia";
-      } else if (totalExp / totalIncAll <= 0.7) {
-        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
-        healthEl.textContent = "😊 Keuanganmu sehat banget!";
-      } else {
+        healthEl.textContent = "Pengeluaran melewati batas dana";
+      } else if (isOverThreshold) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
-        healthEl.textContent = "⚡ Sisa dana mulai menipis, jaga ritme belanja";
+        healthEl.textContent = "Dijaga pengeluarannya";
+      } else {
+        healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
+        healthEl.textContent = "Keuangan Aman";
       }
 
       const carryNoteEl = document.getElementById("carryOverNote");
