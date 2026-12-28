@@ -57,7 +57,7 @@
   </div>
 
   <!-- LAYAR UTAMA APLIKASI -->
-  <div id="appScreen" class="hidden max-w-xl mx-auto pb-40">
+  <div id="appScreen" class="hidden max-w-xl mx-auto pb-28">
     <!-- Top Bar -->
     <header class="sticky top-0 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
@@ -285,34 +285,12 @@
     <!-- BACKDROP SPEED DIAL FAB -->
     <div id="fabBackdrop" class="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[1px] hidden"></div>
 
-    <!-- FLOATING ACTION BUTTON (+) TENGAH BAWAH + PILIHAN -->
-    <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 flex flex-col items-center gap-2.5">
-      <!-- Pilihan Cepat (Muncul saat tombol + ditekan) -->
-      <div id="fabMenu" class="hidden flex-col items-center gap-2">
-        <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
-          <span>Uang Masuk</span>
-          <span class="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">💰</span>
-        </button>
-        <button id="fabOptionExpense" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
-          <span>Uang Keluar</span>
-          <span class="w-7 h-7 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm">💸</span>
-        </button>
-      </div>
-
-      <!-- Tombol Utama (+) -->
-      <button id="btnFabMain" type="button" aria-label="Tambah Transaksi"
-        class="w-14 h-14 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 shadow-xl shadow-slate-900/25 dark:shadow-emerald-500/30 flex items-center justify-center transition-transform duration-200 active:scale-90">
-        <svg id="fabPlusIcon" class="w-7 h-7 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- BOTTOM NAVIGATION BAR (4 MENU RATA) -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800">
-      <div class="max-w-xl mx-auto px-2 py-1.5 flex items-center justify-around">
-        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition">
-          <div class="nav-pill px-3.5 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition">
+    <!-- BOTTOM NAVIGATION BAR DENGAN TOMBOL (+) MENYATU & MENONJOL DI TENGAH -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-xl mx-auto px-1.5 py-1.5 grid grid-cols-5 items-center">
+        <!-- Menu 1: Beranda -->
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition">
+          <div class="nav-pill px-3 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
             </svg>
@@ -320,8 +298,9 @@
           <span class="text-[10px] font-bold">Beranda</span>
         </button>
 
-        <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+        <!-- Menu 2: Transaksi -->
+        <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
             </svg>
@@ -329,8 +308,31 @@
           <span class="text-[10px] font-medium">Transaksi</span>
         </button>
 
-        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+        <!-- Tengah: Tombol (+) Menonjol Naik Setengah Lingkaran dengan Ring Pembatas -->
+        <div class="relative flex flex-col items-center justify-center">
+          <!-- Pilihan Cepat Speed Dial (Muncul di atas tombol +) -->
+          <div id="fabMenu" class="hidden absolute bottom-16 flex-col items-center gap-2">
+            <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
+              <span>Uang Masuk</span>
+              <span class="w-7 h-7 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm">💰</span>
+            </button>
+            <button id="fabOptionExpense" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
+              <span>Uang Keluar</span>
+              <span class="w-7 h-7 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm">💸</span>
+            </button>
+          </div>
+
+          <button id="btnFabMain" type="button" aria-label="Tambah Transaksi"
+            class="-mt-7 w-14 h-14 rounded-full bg-slate-900 hover:bg-slate-800 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 ring-4 ring-slate-50 dark:ring-slate-950 shadow-lg shadow-slate-900/20 dark:shadow-emerald-500/25 flex items-center justify-center transition-transform duration-200 active:scale-90">
+            <svg id="fabPlusIcon" class="w-6 h-6 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Menu 3: Analitik -->
+        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/>
             </svg>
@@ -338,8 +340,9 @@
           <span class="text-[10px] font-medium">Analitik</span>
         </button>
 
-        <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition">
+        <!-- Menu 4: Akun -->
+        <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"/>
             </svg>
@@ -663,12 +666,12 @@
         const pill = btn.querySelector(".nav-pill");
         const label = btn.querySelector("span");
         if (btn.dataset.nav === tabName) {
-          btn.className = "nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition";
-          pill.className = "nav-pill px-3.5 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition";
+          btn.className = "nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition";
+          pill.className = "nav-pill px-3 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition";
           label.className = "text-[10px] font-bold";
         } else {
-          btn.className = "nav-btn flex-1 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition";
-          pill.className = "nav-pill px-3.5 py-1 rounded-full flex items-center justify-center transition";
+          btn.className = "nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition";
+          pill.className = "nav-pill px-3 py-1 rounded-full flex items-center justify-center transition";
           label.className = "text-[10px] font-medium";
         }
       });
