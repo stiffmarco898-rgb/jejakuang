@@ -549,6 +549,15 @@
     const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const CARRY_OVER_CATEGORY = "Sisa Bulan Lalu";
 
+    const OLD_CATEGORIES = {
+      "Transport & Bensin": "Transportasi",
+      "Belanja Bulanan": "Kebutuhan Pribadi",
+      "Tagihan & Kos": "Tempat Tinggal",
+      "Tagihan & Cicilan": "Cicilan",
+      "Kebutuhan Harian": "Kebutuhan Pribadi",
+      "Lainnya": "Lain-lain"
+    };
+
     let selectedMonthValue = "";
     let pickerYear = new Date().getFullYear();
     let formTxType = "expense";
@@ -628,7 +637,11 @@
     function loadLocalBackup(uid) {
       try {
         const raw = localStorage.getItem(`jejak_uang_tx_${uid}`);
-        return raw ? JSON.parse(raw) : [];
+        const parsed = raw ? JSON.parse(raw) : [];
+        return parsed.map(item => ({
+          ...item,
+          category: OLD_CATEGORIES[item.category] || item.category
+        }));
       } catch (_) {
         return [];
       }
@@ -946,7 +959,7 @@
       inputAmount.value = Number(tx.amount).toLocaleString("id-ID");
       inputNote.value = tx.note;
       inputDate.value = tx.date;
-      selectedCategory = tx.category;
+      selectedCategory = OLD_CATEGORIES[tx.category] || tx.category;
       setFormMode(tx.type || "expense", true);
       addSheetModal.classList.remove("hidden");
       addSheetModal.classList.add("flex");
@@ -1057,7 +1070,7 @@
               id: d.id,
               type: data.type || "expense",
               amount: data.amount,
-              category: data.category,
+              category: OLD_CATEGORIES[data.category] || data.category,
               note: data.note,
               date: data.date,
               month: data.month,
@@ -1214,25 +1227,25 @@
       document.getElementById("txCountBadge").textContent = `${expenses.length} keluar`;
       document.getElementById("totalIncome").textContent = displayRp(totalIncAll);
 
-      // Update Lencana Status Kesehatan Keuangan
+      // Update Lencana Status Kesehatan Keuangan (Opsi 1: Santai & Suportif, berbasis 2/3 dana tersedia)
       const healthEl = document.getElementById("healthBadge");
-      const isOverThreshold = totalExp > 2000000 || (totalIncAll > 0 && totalExp > (2 / 3) * totalIncAll);
+      const isOverThreshold = totalIncAll > 0 && totalExp > (2 / 3) * totalIncAll;
 
       if (totalIncAll === 0 && totalExp === 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700";
         healthEl.textContent = "Belum ada catatan bulan ini";
       } else if (totalIncAll === 0 && totalExp > 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
-        healthEl.textContent = isOverThreshold ? "Dijaga pengeluarannya" : "Catat pemasukan agar saldo terpantau";
+        healthEl.textContent = "Catat pemasukanmu yuk";
       } else if (sisa < 0) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25";
-        healthEl.textContent = "Pengeluaran melewati batas dana";
+        healthEl.textContent = "Sudah lewat batas dana";
       } else if (isOverThreshold) {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25";
-        healthEl.textContent = "Dijaga pengeluarannya";
+        healthEl.textContent = "Mulai rem dikit ya";
       } else {
         healthEl.className = "inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25";
-        healthEl.textContent = "Keuangan Aman";
+        healthEl.textContent = "Masih aman terkendali";
       }
 
       const carryNoteEl = document.getElementById("carryOverNote");
