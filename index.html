@@ -175,7 +175,7 @@
         <div class="flex items-center gap-2 w-full min-w-0">
           <input type="text" id="searchInput" placeholder="Cari barang, gaji..."
             class="flex-1 min-w-0 text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2.5 outline-none" />
-          <select id="filterCategory" class="w-36 shrink-0 truncate text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2.5 outline-none">
+          <select id="filterCategory" class="w-40 shrink-0 truncate text-xs bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2.5 outline-none">
             <option value="ALL">Semua Pos</option>
           </select>
         </div>
@@ -398,7 +398,7 @@
 
   <!-- BOTTOM SHEET INPUT / EDIT TRANSAKSI -->
   <div id="addSheetModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm">
-    <div class="animate-sheet w-full max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-5 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl">
+    <div class="animate-sheet w-full max-w-md max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl p-5 pb-8 sm:pb-5 border-t sm:border border-slate-200 dark:border-slate-800 shadow-2xl">
       <div class="w-10 h-1 bg-slate-300 dark:bg-slate-700 rounded-full mx-auto mb-4 sm:hidden"></div>
       
       <div class="flex items-center justify-between mb-4">
@@ -523,14 +523,29 @@
     const provider = new GoogleAuthProvider();
 
     const EXPENSE_CATEGORIES = [
-      { id: "Makan & Minum", icon: "🍜", color: "bg-amber-500", hex: "#f59e0b" },
-      { id: "Transport & Bensin", icon: "⛽", color: "bg-blue-500", hex: "#3b82f6" },
-      { id: "Belanja Bulanan", icon: "🛒", color: "bg-emerald-500", hex: "#10b981" },
-      { id: "Tagihan & Cicilan", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
-      { id: "Jajan & Kopi", icon: "☕", color: "bg-rose-500", hex: "#f43f5e" },
-      { id: "Kebutuhan Harian", icon: "🧴", color: "bg-cyan-500", hex: "#06b6d4" },
-      { id: "Lainnya", icon: "📦", color: "bg-slate-500", hex: "#64748b" }
+      { id: "Makan & Minum", icon: "🍚", color: "bg-amber-500", hex: "#f59e0b" },
+      { id: "Jajan & Kopi", icon: "☕", color: "bg-orange-500", hex: "#f97316" },
+      { id: "Tempat Tinggal", icon: "🏠", color: "bg-indigo-500", hex: "#6366f1" },
+      { id: "Transportasi", icon: "🛵", color: "bg-blue-500", hex: "#3b82f6" },
+      { id: "Kebutuhan Pribadi", icon: "🧴", color: "bg-cyan-500", hex: "#06b6d4" },
+      { id: "Kebutuhan Kos", icon: "🧹", color: "bg-teal-500", hex: "#14b8a6" },
+      { id: "Kesehatan", icon: "🏥", color: "bg-rose-500", hex: "#f43f5e" },
+      { id: "Komunikasi & Digital", icon: "📱", color: "bg-sky-500", hex: "#0ea5e9" },
+      { id: "Hiburan & Lifestyle", icon: "🎮", color: "bg-fuchsia-500", hex: "#d946ef" },
+      { id: "Belanja & Keinginan", icon: "🛍️", color: "bg-pink-500", hex: "#ec4899" },
+      { id: "Tabungan", icon: "💰", color: "bg-emerald-500", hex: "#10b981" },
+      { id: "Cicilan", icon: "💳", color: "bg-purple-500", hex: "#a855f7" }
     ];
+
+    // Metadata visual untuk kategori lama (Opsi B: tetap tampil apa adanya sampai diedit manual)
+    const LEGACY_EXPENSE_META = {
+      "Transport & Bensin": { icon: "⛽", color: "bg-blue-400", hex: "#60a5fa" },
+      "Belanja Bulanan": { icon: "🛒", color: "bg-pink-400", hex: "#f472b6" },
+      "Tagihan & Cicilan": { icon: "⚡", color: "bg-purple-400", hex: "#c084fc" },
+      "Tagihan & Kos": { icon: "⚡", color: "bg-purple-400", hex: "#c084fc" },
+      "Kebutuhan Harian": { icon: "🧴", color: "bg-cyan-400", hex: "#22d3ee" },
+      "Lainnya": { icon: "📦", color: "bg-slate-500", hex: "#64748b" }
+    };
 
     const INCOME_CATEGORIES = [
       { id: "Gaji Bulanan", icon: "💼" },
@@ -542,12 +557,6 @@
 
     const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const CARRY_OVER_CATEGORY = "Sisa Bulan Lalu";
-
-    // Normalisasi nama kategori lama ("Tagihan & Kos" -> "Tagihan & Cicilan") di seluruh tampilan
-    function normalizeCategoryName(catName) {
-      if (catName === "Tagihan & Kos") return "Tagihan & Cicilan";
-      return catName;
-    }
 
     let selectedMonthValue = "";
     let pickerYear = new Date().getFullYear();
@@ -838,6 +847,47 @@
       if (tabName === "analytics") renderAnalytics();
     };
 
+    function populateFilterCategories() {
+      const prevVal = filterCategory.value || "ALL";
+      filterCategory.innerHTML = `<option value="ALL">Semua Pos</option>`;
+
+      const activeExpIds = new Set(EXPENSE_CATEGORIES.map(c => c.id));
+      const activeIncIds = new Set(INCOME_CATEGORIES.map(c => c.id));
+
+      EXPENSE_CATEGORIES.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = `${cat.icon} ${cat.id}`;
+        filterCategory.appendChild(opt);
+      });
+
+      // Sertakan kategori lama jika masih ada di catatan transaksi (Opsi B)
+      const legacyInUse = new Set();
+      allUserTransactions.forEach(t => {
+        if (t.type === "expense" && t.category && !activeExpIds.has(t.category)) {
+          legacyInUse.add(t.category);
+        }
+      });
+      legacyInUse.forEach(catName => {
+        const meta = getExpenseCategoryMeta(catName);
+        const opt = document.createElement("option");
+        opt.value = catName;
+        opt.textContent = `${meta.icon} ${catName} (Lama)`;
+        filterCategory.appendChild(opt);
+      });
+
+      INCOME_CATEGORIES.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat.id;
+        opt.textContent = `${cat.icon} ${cat.id}`;
+        filterCategory.appendChild(opt);
+      });
+
+      if ([...filterCategory.options].some(o => o.value === prevVal)) {
+        filterCategory.value = prevVal;
+      }
+    }
+
     function renderFormCategories() {
       const container = document.getElementById("categoryChips");
       container.innerHTML = "";
@@ -861,21 +911,6 @@
         };
         container.appendChild(btn);
       });
-
-      if (filterCategory.options.length === 1) {
-        EXPENSE_CATEGORIES.forEach(cat => {
-          const opt = document.createElement("option");
-          opt.value = cat.id;
-          opt.textContent = `${cat.icon} ${cat.id}`;
-          filterCategory.appendChild(opt);
-        });
-        INCOME_CATEGORIES.forEach(cat => {
-          const opt = document.createElement("option");
-          opt.value = cat.id;
-          opt.textContent = `${cat.icon} ${cat.id}`;
-          filterCategory.appendChild(opt);
-        });
-      }
     }
 
     function updateSubmitButtonAppearance() {
@@ -920,6 +955,7 @@
     document.getElementById("modeExpenseBtn").onclick = () => setFormMode("expense", false);
     document.getElementById("modeIncomeBtn").onclick = () => setFormMode("income", false);
 
+    populateFilterCategories();
     renderFormCategories();
 
     function openAddSheet(defaultMode = "expense") {
@@ -942,7 +978,7 @@
       inputAmount.value = Number(tx.amount).toLocaleString("id-ID");
       inputNote.value = tx.note;
       inputDate.value = tx.date;
-      selectedCategory = normalizeCategoryName(tx.category);
+      selectedCategory = tx.category;
       setFormMode(tx.type || "expense", true);
       addSheetModal.classList.remove("hidden");
       addSheetModal.classList.add("flex");
@@ -1024,6 +1060,7 @@
         if (cached.length > 0 && allUserTransactions.length === 0) {
           allUserTransactions = cached;
           populateYearOptions();
+          populateFilterCategories();
           renderActiveMonthViews();
           renderAnalytics();
         }
@@ -1064,6 +1101,7 @@
           allUserTransactions = freshList;
           saveLocalBackup(currentUser.uid, freshList);
           populateYearOptions();
+          populateFilterCategories();
           renderActiveMonthViews();
           renderAnalytics();
         },
@@ -1179,8 +1217,11 @@
     };
 
     function getExpenseCategoryMeta(catName) {
-      const normalized = normalizeCategoryName(catName);
-      return EXPENSE_CATEGORIES.find(c => c.id === normalized) || { icon: "📦", color: "bg-slate-500", hex: "#64748b" };
+      return (
+        EXPENSE_CATEGORIES.find(c => c.id === catName) ||
+        LEGACY_EXPENSE_META[catName] ||
+        { icon: "📦", color: "bg-slate-500", hex: "#64748b" }
+      );
     }
 
     function getCategoryIcon(catName, type) {
@@ -1251,8 +1292,7 @@
       } else {
         const totalsByCat = {};
         expenses.forEach(item => {
-          const catLabel = normalizeCategoryName(item.category);
-          totalsByCat[catLabel] = (totalsByCat[catLabel] || 0) + item.amount;
+          totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
         });
 
         const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
@@ -1281,8 +1321,7 @@
       } else {
         recentEl.innerHTML = recentItems.map(item => {
           const isIncome = item.type === "income";
-          const displayCat = isIncome ? item.category : normalizeCategoryName(item.category);
-          const icon = getCategoryIcon(displayCat, item.type);
+          const icon = getCategoryIcon(item.category, item.type);
           const dateLabel = new Date(item.date + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
           const badgeBg = isIncome ? "bg-emerald-500/10" : "bg-slate-100 dark:bg-slate-800";
           return `
@@ -1293,7 +1332,7 @@
                 </div>
                 <div class="min-w-0">
                   <p class="text-sm font-semibold truncate">${escapeHtml(item.note)}</p>
-                  <p class="text-[11px] text-slate-400">${dateLabel} · ${escapeHtml(displayCat)}</p>
+                  <p class="text-[11px] text-slate-400">${dateLabel} · ${escapeHtml(item.category)}</p>
                 </div>
               </div>
               <span class="text-sm font-bold shrink-0 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500/85 dark:text-rose-400/90"}">
@@ -1308,10 +1347,9 @@
       const catFilter = filterCategory.value;
       const keyword = searchInput.value.toLowerCase().trim();
       const filtered = monthTx.filter(item => {
-        const displayCat = item.type === "income" ? item.category : normalizeCategoryName(item.category);
         const matchType = activeTypeTab === "ALL" || item.type === activeTypeTab;
-        const matchCat = catFilter === "ALL" || displayCat === catFilter;
-        const matchKey = !keyword || item.note.toLowerCase().includes(keyword) || displayCat.toLowerCase().includes(keyword);
+        const matchCat = catFilter === "ALL" || item.category === catFilter;
+        const matchKey = !keyword || item.note.toLowerCase().includes(keyword) || item.category.toLowerCase().includes(keyword);
         return matchType && matchCat && matchKey;
       });
 
@@ -1335,8 +1373,7 @@
 
         const rows = items.map(item => {
           const isIncome = item.type === "income";
-          const displayCat = isIncome ? item.category : normalizeCategoryName(item.category);
-          const icon = getCategoryIcon(displayCat, item.type);
+          const icon = getCategoryIcon(item.category, item.type);
           const safeId = escapeHtml(item.id);
           return `
             <div class="flex items-center justify-between py-2.5 border-b last:border-b-0 border-slate-100 dark:border-slate-800/80 gap-2">
@@ -1344,7 +1381,7 @@
                 <span class="text-lg leading-none mt-0.5">${icon}</span>
                 <div class="min-w-0">
                   <p class="text-sm font-medium truncate">${escapeHtml(item.note)}</p>
-                  <p class="text-[11px] text-slate-400">${escapeHtml(displayCat)}</p>
+                  <p class="text-[11px] text-slate-400">${escapeHtml(item.category)}</p>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -1396,8 +1433,7 @@
 
       const totalsByCat = {};
       expenses.forEach(item => {
-        const catLabel = normalizeCategoryName(item.category);
-        totalsByCat[catLabel] = (totalsByCat[catLabel] || 0) + item.amount;
+        totalsByCat[item.category] = (totalsByCat[item.category] || 0) + item.amount;
       });
       const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
 
@@ -1566,7 +1602,7 @@
         i.date,
         i.month,
         i.type === "income" ? "Uang Masuk" : "Uang Keluar",
-        i.type === "income" ? i.category : normalizeCategoryName(i.category),
+        i.category,
         i.note,
         i.amount
       ].join("\t"));
