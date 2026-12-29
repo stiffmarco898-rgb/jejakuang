@@ -1,4 +1,4 @@
-const CACHE_NAME = "jejak-uang-v3";
+const CACHE_NAME = "jejak-uang-v5";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -6,7 +6,6 @@ const ASSETS_TO_CACHE = [
   "./icon-512.png"
 ];
 
-// Install: simpan aset inti ke cache versi terbaru
 self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
@@ -14,7 +13,6 @@ self.addEventListener("install", (event) => {
   );
 });
 
-// Activate: hapus semua cache versi lama secara otomatis
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) =>
@@ -27,12 +25,10 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Fetch: Network-First untuk HTML agar update langsung muncul, Cache-First untuk aset statis
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
-  // Abaikan request ke Firebase / Google APIs agar ditangani langsung oleh SDK
   if (url.origin !== self.location.origin) return;
 
   const isHtmlRequest =
