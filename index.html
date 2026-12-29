@@ -25,6 +25,9 @@
     }
     .animate-sheet { animation: slideUp 0.22s ease-out forwards; }
     .animate-pop { animation: popIn 0.16s ease-out forwards; }
+    #navSlidingPill {
+      transition: transform 0.32s cubic-bezier(0.34, 1.36, 0.64, 1), width 0.28s ease, height 0.28s ease, opacity 0.2s ease;
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen overflow-x-hidden transition-colors">
@@ -285,12 +288,16 @@
     <!-- BACKDROP SPEED DIAL FAB -->
     <div id="fabBackdrop" class="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[1px] hidden"></div>
 
-    <!-- BOTTOM NAVIGATION BAR DENGAN TOMBOL (+) MENYATU & MENONJOL DI TENGAH -->
+    <!-- BOTTOM NAVIGATION BAR DENGAN SLIDING PILL & TOMBOL (+) DI TENGAH -->
     <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800">
-      <div class="max-w-xl mx-auto px-1.5 py-1.5 grid grid-cols-5 items-center">
+      <div id="bottomNavInner" class="relative max-w-xl mx-auto px-1.5 py-1.5 grid grid-cols-5 items-center">
+        <!-- Sliding Pill Indikator Aktif -->
+        <div id="navSlidingPill" aria-hidden="true"
+          class="pointer-events-none absolute top-0 left-0 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 opacity-0"></div>
+
         <!-- Menu 1: Beranda -->
-        <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition">
-          <div class="nav-pill px-3 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition">
+        <button onclick="switchTab('home')" data-nav="home" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition-colors">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
             </svg>
@@ -299,8 +306,8 @@
         </button>
 
         <!-- Menu 2: Transaksi -->
-        <button onclick="switchTab('history')" data-nav="history" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
+        <button onclick="switchTab('history')" data-nav="history" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition-colors">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>
             </svg>
@@ -309,7 +316,7 @@
         </button>
 
         <!-- Tengah: Tombol (+) Menonjol Naik Setengah Lingkaran dengan Ring Pembatas -->
-        <div class="relative flex flex-col items-center justify-center">
+        <div class="relative z-10 flex flex-col items-center justify-center">
           <!-- Pilihan Cepat Speed Dial (Muncul di atas tombol +) -->
           <div id="fabMenu" class="hidden absolute bottom-16 flex-col items-center gap-2">
             <button id="fabOptionIncome" type="button" class="animate-pop flex items-center gap-2.5 bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 shadow-lg rounded-full pl-4 pr-3 py-2 text-xs font-bold active:scale-95 transition whitespace-nowrap">
@@ -331,8 +338,8 @@
         </div>
 
         <!-- Menu 3: Analitik -->
-        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
+        <button onclick="switchTab('analytics')" data-nav="analytics" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition-colors">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 20h16M7 16v-5m5 5V7m5 9v-8"/>
             </svg>
@@ -341,8 +348,8 @@
         </button>
 
         <!-- Menu 4: Akun -->
-        <button onclick="switchTab('account')" data-nav="account" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition">
-          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center transition">
+        <button onclick="switchTab('account')" data-nav="account" class="nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 transition-colors">
+          <div class="nav-pill px-3 py-1 rounded-full flex items-center justify-center">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 7.5a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.5 19.5a7.5 7.5 0 0 1 15 0"/>
             </svg>
@@ -483,7 +490,7 @@
       { id: "Makan & Minum", icon: "🍜", color: "bg-amber-500", hex: "#f59e0b" },
       { id: "Transport & Bensin", icon: "⛽", color: "bg-blue-500", hex: "#3b82f6" },
       { id: "Belanja Bulanan", icon: "🛒", color: "bg-emerald-500", hex: "#10b981" },
-      { id: "Tagihan & Kos", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
+      { id: "Tagihan & Cicilan", icon: "⚡", color: "bg-purple-500", hex: "#a855f7" },
       { id: "Jajan & Kopi", icon: "☕", color: "bg-rose-500", hex: "#f43f5e" },
       { id: "Kebutuhan Harian", icon: "🧴", color: "bg-cyan-500", hex: "#06b6d4" },
       { id: "Lainnya", icon: "📦", color: "bg-slate-500", hex: "#64748b" }
@@ -504,6 +511,7 @@
     let editingTxId = null;
     let pendingDeleteId = null;
     let activeTypeTab = "ALL";
+    let activeNavTab = "home";
     let currentUser = null;
     let unsubscribeSnapshot = null;
     let allUserTransactions = [];
@@ -531,6 +539,8 @@
     const fabMenu = document.getElementById("fabMenu");
     const fabBackdrop = document.getElementById("fabBackdrop");
     const fabPlusIcon = document.getElementById("fabPlusIcon");
+    const bottomNavInner = document.getElementById("bottomNavInner");
+    const navSlidingPill = document.getElementById("navSlidingPill");
 
     function getTodayStr() {
       const now = new Date();
@@ -650,8 +660,41 @@
       openAddSheet("income");
     };
 
-    // Navigasi 4 Menu Bawah
+    // Posisi Sliding Pill di Bottom Bar
+    function positionNavSlidingPill(tabName, instant = false) {
+      const activeBtn = bottomNavInner.querySelector(`.nav-btn[data-nav="${tabName}"]`);
+      const targetPill = activeBtn?.querySelector(".nav-pill");
+      if (!targetPill || !bottomNavInner) return;
+
+      const containerRect = bottomNavInner.getBoundingClientRect();
+      const pillRect = targetPill.getBoundingClientRect();
+      if (pillRect.width === 0) return;
+
+      const offsetX = pillRect.left - containerRect.left;
+      const offsetY = pillRect.top - containerRect.top;
+
+      if (instant) {
+        navSlidingPill.style.transition = "none";
+      } else {
+        navSlidingPill.style.transition = "";
+      }
+
+      navSlidingPill.style.width = `${pillRect.width}px`;
+      navSlidingPill.style.height = `${pillRect.height}px`;
+      navSlidingPill.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
+      navSlidingPill.style.opacity = "1";
+
+      if (instant) {
+        void navSlidingPill.offsetWidth;
+        navSlidingPill.style.transition = "";
+      }
+    }
+
+    window.addEventListener("resize", () => positionNavSlidingPill(activeNavTab, true));
+
+    // Navigasi 4 Menu Bawah dengan Sliding Pill
     window.switchTab = (tabName) => {
+      activeNavTab = tabName;
       setFabOpen(false);
       document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
       document.getElementById(`view-${tabName}`).classList.remove("hidden");
@@ -663,19 +706,17 @@
       }
 
       document.querySelectorAll(".nav-btn").forEach(btn => {
-        const pill = btn.querySelector(".nav-pill");
         const label = btn.querySelector("span");
         if (btn.dataset.nav === tabName) {
-          btn.className = "nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition";
-          pill.className = "nav-pill px-3 py-1 rounded-full bg-slate-900/10 dark:bg-emerald-500/15 flex items-center justify-center transition";
+          btn.className = "nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-900 dark:text-emerald-400 transition-colors";
           label.className = "text-[10px] font-bold";
         } else {
-          btn.className = "nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition";
-          pill.className = "nav-pill px-3 py-1 rounded-full flex items-center justify-center transition";
+          btn.className = "nav-btn relative z-10 flex flex-col items-center justify-center py-1 gap-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors";
           label.className = "text-[10px] font-medium";
         }
       });
 
+      positionNavSlidingPill(tabName, false);
       if (tabName === "analytics") renderAnalytics();
     };
 
@@ -783,7 +824,7 @@
       inputAmount.value = Number(tx.amount).toLocaleString("id-ID");
       inputNote.value = tx.note;
       inputDate.value = tx.date;
-      selectedCategory = tx.category;
+      selectedCategory = tx.category === "Tagihan & Kos" ? "Tagihan & Cicilan" : tx.category;
       setFormMode(tx.type || "expense", true);
       addSheetModal.classList.remove("hidden");
       addSheetModal.classList.add("flex");
@@ -858,6 +899,8 @@
         document.getElementById("accountPhoto").src = user.photoURL || "https://ui-avatars.com/api/?name=" + encodeURIComponent(user.displayName || "U");
         loginScreen.classList.add("hidden");
         appScreen.classList.remove("hidden");
+
+        requestAnimationFrame(() => positionNavSlidingPill(activeNavTab, true));
 
         const cached = loadLocalBackup(user.uid);
         if (cached.length > 0 && allUserTransactions.length === 0) {
@@ -1026,11 +1069,18 @@
       }
     };
 
+    function getExpenseCategoryMeta(catName) {
+      if (catName === "Tagihan & Kos") {
+        return EXPENSE_CATEGORIES.find(c => c.id === "Tagihan & Cicilan");
+      }
+      return EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦", color: "bg-slate-500", hex: "#64748b" };
+    }
+
     function getCategoryIcon(catName, type) {
       if (type === "income") {
         return (INCOME_CATEGORIES.find(c => c.id === catName) || { icon: "💵" }).icon;
       }
-      return (EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦" }).icon;
+      return getExpenseCategoryMeta(catName).icon;
     }
 
     function renderActiveMonthViews() {
@@ -1099,7 +1149,7 @@
 
         const sortedCats = Object.entries(totalsByCat).sort((a, b) => b[1] - a[1]);
         breakdownEl.innerHTML = sortedCats.map(([catName, catTotal]) => {
-          const catObj = EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦", color: "bg-slate-500" };
+          const catObj = getExpenseCategoryMeta(catName);
           const pct = totalExp > 0 ? Math.round((catTotal / totalExp) * 100) : 0;
           return `
             <div>
@@ -1150,7 +1200,7 @@
       const keyword = searchInput.value.toLowerCase().trim();
       const filtered = monthTx.filter(item => {
         const matchType = activeTypeTab === "ALL" || item.type === activeTypeTab;
-        const matchCat = catFilter === "ALL" || item.category === catFilter;
+        const matchCat = catFilter === "ALL" || item.category === catFilter || (catFilter === "Tagihan & Cicilan" && item.category === "Tagihan & Kos");
         const matchKey = !keyword || item.note.toLowerCase().includes(keyword) || item.category.toLowerCase().includes(keyword);
         return matchType && matchCat && matchKey;
       });
@@ -1241,7 +1291,7 @@
 
       let accumulatedOffset = 0;
       const circlesHtml = sortedCats.map(([catName, catTotal]) => {
-        const catObj = EXPENSE_CATEGORIES.find(c => c.id === catName) || { hex: "#64748b" };
+        const catObj = getExpenseCategoryMeta(catName);
         const fraction = catTotal / totalExp;
         const dashLength = Math.max(fraction * circumference - 2, 1);
         const dashOffset = -accumulatedOffset;
@@ -1275,7 +1325,7 @@
 
       // Render legenda di samping Donut
       legendEl.innerHTML = sortedCats.map(([catName, catTotal]) => {
-        const catObj = EXPENSE_CATEGORIES.find(c => c.id === catName) || { icon: "📦", hex: "#64748b" };
+        const catObj = getExpenseCategoryMeta(catName);
         const pct = Math.round((catTotal / totalExp) * 100);
         const isSelected = selectedDonutCategory === catName;
         return `
