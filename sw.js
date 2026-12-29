@@ -1,36 +1,67 @@
-const CACHE_NAME = 'jejak-uang-v4';
-const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
-const CDN = ['https://cdn.tailwindcss.com', 'https://www.gstatic.com/firebasejs/'];
+const CACHE_NAME = "jejak-uang-v3";
+const ASSETS_TO_CACHE = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./icon-512.png"
+];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+// Install: simpan aset inti ke cache versi terbaru
+self.addEventListener("install", (event) => {
   self.skipWaiting();
-});
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
-  self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  const url = e.request.url;
-  const lokal = url.startsWith(self.location.origin);
-  if (!lokal && !CDN.some((p) => url.startsWith(p))) return;
+// Activate: hapus semua cache versi lama secara otomatis
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) =>
+      Promise.all(
+        cacheNames
+          .filter((name) => name !== CACHE_NAME)
+          .map((oldName) => caches.delete(oldName))
+      )
+    ).then(() => self.clients.claim())
+  );
+});
 
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res.ok || res.type === 'opaque') {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return res;
-      })
-      .catch(() => caches.match(e.request, { ignoreSearch: lokal }))
+// Fetch: Network-First untuk HTML agar update langsung muncul, Cache-First untuk aset statis
+self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
+
+  const url = new URL(event.request.url);
+  // Abaikan request ke Firebase / Google APIs agar ditangani langsung oleh SDK
+  if (url.origin !== self.location.origin) return;
+
+  const isHtmlRequest =
+    event.request.mode === "navigate" ||
+    event.request.headers.get("accept")?.includes("text/html");
+
+  if (isHtmlRequest) {
+    event.respondWith(
+      fetch(event.request)
+        .then((networkResponse) => {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          return networkResponse;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      return (
+        cached ||
+        fetch(event.request).then((networkResponse) => {
+          const clone = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          return networkResponse;
+        })
+      );
+    })
   );
 });
