@@ -534,7 +534,8 @@
       { id: "Hiburan & Lifestyle", icon: "🎮", color: "bg-fuchsia-500", hex: "#d946ef" },
       { id: "Belanja & Keinginan", icon: "🛍️", color: "bg-pink-500", hex: "#ec4899" },
       { id: "Tabungan", icon: "💰", color: "bg-emerald-500", hex: "#10b981" },
-      { id: "Cicilan", icon: "💳", color: "bg-purple-500", hex: "#a855f7" }
+      { id: "Cicilan", icon: "💳", color: "bg-purple-500", hex: "#a855f7" },
+      { id: "Lain-lain", icon: "📦", color: "bg-slate-500", hex: "#64748b" }
     ];
 
     // Metadata visual untuk kategori lama (Opsi B: tetap tampil apa adanya sampai diedit manual)
@@ -544,7 +545,7 @@
       "Tagihan & Cicilan": { icon: "⚡", color: "bg-purple-400", hex: "#c084fc" },
       "Tagihan & Kos": { icon: "⚡", color: "bg-purple-400", hex: "#c084fc" },
       "Kebutuhan Harian": { icon: "🧴", color: "bg-cyan-400", hex: "#22d3ee" },
-      "Lainnya": { icon: "📦", color: "bg-slate-500", hex: "#64748b" }
+      "Lainnya": { icon: "📦", color: "bg-slate-400", hex: "#94a3b8" }
     };
 
     const INCOME_CATEGORIES = [
@@ -852,7 +853,6 @@
       filterCategory.innerHTML = `<option value="ALL">Semua Pos</option>`;
 
       const activeExpIds = new Set(EXPENSE_CATEGORIES.map(c => c.id));
-      const activeIncIds = new Set(INCOME_CATEGORIES.map(c => c.id));
 
       EXPENSE_CATEGORIES.forEach(cat => {
         const opt = document.createElement("option");
