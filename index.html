@@ -420,6 +420,8 @@
           <label class="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">Nominal (Rp)</label>
           <input type="text" id="inputAmount" inputmode="numeric" placeholder="0" required
             class="w-full text-2xl font-bold bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 outline-none focus:border-slate-900 dark:focus:border-emerald-500" />
+          <!-- Tombol Preset Nominal Cepat (Penjumlahan) -->
+          <div id="amountPresetChips" class="flex flex-wrap items-center gap-1.5 mt-2"></div>
         </div>
 
         <div>
@@ -545,6 +547,22 @@
       { id: "Usaha / Sampingan", icon: "💵" },
       { id: "Pemasukan Lain", icon: "✨" }
     ];
+
+    const AMOUNT_PRESETS = {
+      expense: [
+        { label: "+5rb", value: 5000 },
+        { label: "+10rb", value: 10000 },
+        { label: "+20rb", value: 20000 },
+        { label: "+50rb", value: 50000 },
+        { label: "+100rb", value: 100000 }
+      ],
+      income: [
+        { label: "+50rb", value: 50000 },
+        { label: "+100rb", value: 100000 },
+        { label: "+500rb", value: 500000 },
+        { label: "+1jt", value: 1000000 }
+      ]
+    };
 
     const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     const CARRY_OVER_CATEGORY = "Sisa Bulan Lalu";
@@ -743,7 +761,7 @@
       localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
     };
 
-    // Privacy toggle (ikon mata saja)
+    // Privacy toggle (ikon mata di kartu Beranda, berlaku global ke semua tab)
     function updatePrivacyButtonUI() {
       const eyeOpen = document.getElementById("privacyEyeOpen");
       const eyeClosed = document.getElementById("privacyEyeClosed");
@@ -762,6 +780,7 @@
       localStorage.setItem("jejak_uang_privacy", hideBalances ? "1" : "0");
       updatePrivacyButtonUI();
       renderActiveMonthViews();
+      renderAnalytics();
     };
 
     // Kontrol Speed Dial FAB (+)
@@ -869,6 +888,35 @@
       });
     }
 
+    function renderAmountPresets() {
+      const container = document.getElementById("amountPresetChips");
+      const list = AMOUNT_PRESETS[formTxType] || AMOUNT_PRESETS.expense;
+      container.innerHTML = "";
+
+      list.forEach(preset => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition active:scale-95";
+        btn.textContent = preset.label;
+        btn.onclick = () => {
+          const currentVal = Number(inputAmount.value.replace(/\D/g, "")) || 0;
+          const nextVal = currentVal + preset.value;
+          inputAmount.value = nextVal.toLocaleString("id-ID");
+        };
+        container.appendChild(btn);
+      });
+
+      const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 transition active:scale-95 ml-auto";
+      resetBtn.textContent = "Reset";
+      resetBtn.onclick = () => {
+        inputAmount.value = "";
+        inputAmount.focus();
+      };
+      container.appendChild(resetBtn);
+    }
+
     function renderFormCategories() {
       const container = document.getElementById("categoryChips");
       container.innerHTML = "";
@@ -930,6 +978,7 @@
         inputNote.placeholder = "Contoh: Gaji bulanan, Bonus...";
       }
       updateSubmitButtonAppearance();
+      renderAmountPresets();
       renderFormCategories();
     }
 
@@ -937,6 +986,7 @@
     document.getElementById("modeIncomeBtn").onclick = () => setFormMode("income", false);
 
     populateFilterCategories();
+    renderAmountPresets();
     renderFormCategories();
 
     function openAddSheet(defaultMode = "expense") {
@@ -1173,7 +1223,7 @@
       pendingDeleteId = id;
       const subtitleEl = document.getElementById("deleteConfirmSubtitle");
       if (tx) {
-        subtitleEl.textContent = `"${tx.note}" (${formatRp(tx.amount)}) akan dihapus permanen dari catatanmu.`;
+        subtitleEl.textContent = `"${tx.note}" (${displayRp(tx.amount)}) akan dihapus permanen dari catatanmu.`;
       } else {
         subtitleEl.textContent = "Catatan transaksi ini akan dihapus permanen.";
       }
@@ -1321,7 +1371,7 @@
         }).join("");
       }
 
-      // Tab Riwayat Transaksi
+      // Tab Riwayat Transaksi (ikut mendukung mode privasi global)
       const catFilter = filterCategory.value;
       const keyword = searchInput.value.toLowerCase().trim();
       const filtered = monthTx.filter(item => {
@@ -1364,7 +1414,7 @@
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-sm font-bold mr-1 ${isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500/85 dark:text-rose-400/90"}">
-                  ${isIncome ? "+" : "-"}${formatRp(item.amount)}
+                  ${hideBalances ? "" : isIncome ? "+" : "-"}${displayRp(item.amount)}
                 </span>
                 <button onclick="openEditSheet('${safeId}')" title="Ubah" class="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition">✎</button>
                 <button onclick="deleteTransaction('${safeId}')" title="Hapus" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs transition">✕</button>
@@ -1377,7 +1427,7 @@
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
             <div class="flex justify-between items-center pb-2 mb-1 border-b border-slate-100 dark:border-slate-800 text-xs">
               <span class="font-bold text-slate-500 dark:text-slate-400">${formattedDate}</span>
-              ${dayExpenseTotal > 0 ? `<span class="font-semibold text-slate-600 dark:text-slate-300">Keluar: ${formatRp(dayExpenseTotal)}</span>` : ""}
+              ${dayExpenseTotal > 0 ? `<span class="font-semibold text-slate-600 dark:text-slate-300">Keluar: ${displayRp(dayExpenseTotal)}</span>` : ""}
             </div>
             <div>${rows}</div>
           </div>
@@ -1385,7 +1435,7 @@
       }).join("");
     }
 
-    // Render Tab Analitik: Donut Chart (O-Bar) + Perbandingan Antar Bulan
+    // Render Tab Analitik: Donut Chart (O-Bar) + Perbandingan Antar Bulan (ikut mendukung mode privasi global)
     function renderDonutChart() {
       const selectedMonth = selectedMonthValue;
       const expenses = allUserTransactions.filter(t => t.month === selectedMonth && t.type === "expense");
@@ -1403,7 +1453,7 @@
       if (expenses.length === 0 || totalExp === 0) {
         svg.innerHTML = `<circle cx="80" cy="80" r="${radius}" fill="none" stroke="currentColor" stroke-width="22" class="text-slate-100 dark:text-slate-800" />`;
         centerLabel.textContent = "Total Keluar";
-        centerValue.textContent = "Rp 0";
+        centerValue.textContent = displayRp(0);
         centerPct.classList.add("hidden");
         legendEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada pengeluaran di bulan ini.</p>`;
         return;
@@ -1440,12 +1490,12 @@
         const selVal = totalsByCat[selectedDonutCategory];
         const selPct = Math.round((selVal / totalExp) * 100);
         centerLabel.textContent = selectedDonutCategory;
-        centerValue.textContent = formatRp(selVal);
+        centerValue.textContent = displayRp(selVal);
         centerPct.textContent = `${selPct}% dari total`;
         centerPct.classList.remove("hidden");
       } else {
         centerLabel.textContent = "Total Keluar";
-        centerValue.textContent = formatRp(totalExp);
+        centerValue.textContent = displayRp(totalExp);
         centerPct.classList.add("hidden");
       }
 
@@ -1464,7 +1514,7 @@
               <span class="text-xs font-medium truncate">${catObj.icon} ${escapeHtml(catName)}</span>
             </div>
             <div class="text-right shrink-0">
-              <span class="text-xs font-bold block">${formatRp(catTotal)}</span>
+              <span class="text-xs font-bold block">${displayRp(catTotal)}</span>
               <span class="text-[10px] text-slate-400">${pct}%</span>
             </div>
           </div>
@@ -1511,16 +1561,16 @@
 
       const headlineEl = document.getElementById("comparisonHeadline");
       if (prevExp === 0) {
-        headlineEl.innerHTML = `Pengeluaran bulan <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> tercatat <span class="text-white font-bold">${formatRp(activeExp)}</span>. Data bulan ${escapeHtml(prevLabel)} belum tersedia untuk dibandingkan.`;
+        headlineEl.innerHTML = `Pengeluaran bulan <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> tercatat <span class="text-white font-bold">${displayRp(activeExp)}</span>. Data bulan ${escapeHtml(prevLabel)} belum tersedia untuk dibandingkan.`;
       } else {
         const diff = activeExp - prevExp;
         const pct = Math.round((Math.abs(diff) / prevExp) * 100);
         if (diff > 0) {
-          headlineEl.innerHTML = `Pengeluaran <span class="text-amber-400">${escapeHtml(activeLabel)}</span> naik <span class="text-rose-400 font-bold">${pct}% (${formatRp(diff)})</span> dibanding ${escapeHtml(prevLabel)} (${formatRp(prevExp)}).`;
+          headlineEl.innerHTML = `Pengeluaran <span class="text-amber-400">${escapeHtml(activeLabel)}</span> naik <span class="text-rose-400 font-bold">${pct}% (${displayRp(diff)})</span> dibanding ${escapeHtml(prevLabel)} (${displayRp(prevExp)}).`;
         } else if (diff < 0) {
-          headlineEl.innerHTML = `Lebih hemat! Pengeluaran <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> turun <span class="text-emerald-400 font-bold">${pct}% (${formatRp(Math.abs(diff))})</span> dibanding ${escapeHtml(prevLabel)}.`;
+          headlineEl.innerHTML = `Lebih hemat! Pengeluaran <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> turun <span class="text-emerald-400 font-bold">${pct}% (${displayRp(Math.abs(diff))})</span> dibanding ${escapeHtml(prevLabel)}.`;
         } else {
-          headlineEl.innerHTML = `Pengeluaran <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> sama persis dengan ${escapeHtml(prevLabel)} (${formatRp(activeExp)}).`;
+          headlineEl.innerHTML = `Pengeluaran <span class="text-emerald-400">${escapeHtml(activeLabel)}</span> sama persis dengan ${escapeHtml(prevLabel)} (${displayRp(activeExp)}).`;
         }
       }
 
@@ -1542,7 +1592,7 @@
           <div>
             <div class="flex justify-between text-xs mb-1">
               <span class="font-bold">${escapeHtml(d.label)}</span>
-              <span class="text-slate-400">Keluar: <strong class="text-slate-700 dark:text-slate-200">${formatRp(d.exp)}</strong></span>
+              <span class="text-slate-400">Keluar: <strong class="text-slate-700 dark:text-slate-200">${displayRp(d.exp)}</strong></span>
             </div>
             <div class="space-y-1">
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
@@ -1561,12 +1611,12 @@
           class="py-3 px-1 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-xl transition">
           <div>
             <p class="text-sm font-bold">${escapeHtml(d.label)}</p>
-            <p class="text-[11px] text-emerald-600 dark:text-emerald-400">Masuk Baru: ${formatRp(d.freshInc)}</p>
-            ${d.carryInc > 0 ? `<p class="text-[10px] text-slate-400">+ Sisa lalu: ${formatRp(d.carryInc)}</p>` : ""}
+            <p class="text-[11px] text-emerald-600 dark:text-emerald-400">Masuk Baru: ${displayRp(d.freshInc)}</p>
+            ${d.carryInc > 0 ? `<p class="text-[10px] text-slate-400">+ Sisa lalu: ${displayRp(d.carryInc)}</p>` : ""}
           </div>
           <div class="text-right">
-            <p class="text-sm font-bold text-rose-600 dark:text-rose-400">-${formatRp(d.exp)}</p>
-            <p class="text-[11px] text-slate-400">Selisih bulan: ${d.netFlow < 0 ? "-" : ""}${formatRp(Math.abs(d.netFlow))}</p>
+            <p class="text-sm font-bold text-rose-600 dark:text-rose-400">${hideBalances ? "" : "-"}${displayRp(d.exp)}</p>
+            <p class="text-[11px] text-slate-400">Selisih bulan: ${hideBalances ? "Rp ••••••" : `${d.netFlow < 0 ? "-" : ""}${formatRp(Math.abs(d.netFlow))}`}</p>
           </div>
         </div>
       `).join("");
